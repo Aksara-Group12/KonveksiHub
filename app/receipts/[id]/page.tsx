@@ -18,6 +18,8 @@ import {
   Eye,
 } from "lucide-react";
 import { toPng, toBlob } from "html-to-image";
+import { getDemoOrderById } from "@/lib/demo-storage";
+import { numberToWords } from "@/lib/number-to-words";
 import {
   RECEIPT_LOGO_BASE64,
   RECEIPT_STEMPEL_BASE64,
@@ -119,6 +121,87 @@ export default function ReceiptPage() {
   }, [params.id]);
 
   const fetchReceipt = async () => {
+    const idStr = String(params.id || "");
+    if (idStr.startsWith("demo-ord-")) {
+      const demoOrder = getDemoOrderById(idStr);
+      if (demoOrder) {
+        const urlParams =
+          typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+        const requestedDoc = urlParams?.get("doc");
+        const requestedPaymentId = urlParams?.get("paymentId");
+
+        const isNota = requestedDoc === "nota" || demoOrder.payments.length === 0;
+        const targetPayment = isNota
+          ? undefined
+          : requestedPaymentId
+          ? demoOrder.payments.find((p) => p.id === requestedPaymentId) ||
+            demoOrder.payments[demoOrder.payments.length - 1]
+          : demoOrder.payments[demoOrder.payments.length - 1];
+
+        let paidUpToTarget = demoOrder.paidAmount;
+        if (targetPayment) {
+          paidUpToTarget = 0;
+          for (const p of demoOrder.payments) {
+            paidUpToTarget += p.amount;
+            if (p.id === targetPayment.id) break;
+          }
+        }
+        const remainingUpToTarget = isNota
+          ? demoOrder.remainingAmount
+          : Math.max(0, demoOrder.totalPrice - paidUpToTarget);
+        const amountToShow = targetPayment ? targetPayment.amount : demoOrder.totalPrice;
+
+        const data: ReceiptData = {
+          id: targetPayment ? targetPayment.id : demoOrder.id,
+          orderId: demoOrder.id,
+          documentType: targetPayment ? "KWITANSI" : "NOTA",
+          company: {
+            name: COMPANY_INFO.name,
+            address: COMPANY_INFO.address,
+            phone: COMPANY_INFO.phone,
+          },
+          receiptNumber: targetPayment ? targetPayment.receiptNumber : demoOrder.orderNumber,
+          date: targetPayment ? targetPayment.paymentDate : demoOrder.orderDate,
+          customer: {
+            name: demoOrder.customer.name,
+          },
+          amount: amountToShow,
+          amountInWords: numberToWords(amountToShow),
+          paymentFor: demoOrder.description,
+          quantity: demoOrder.quantity,
+          unit: demoOrder.unit,
+          pricePerUnit: demoOrder.items[0]?.pricePerUnit,
+          shippingFee: demoOrder.shippingFee,
+          shippingFeeDescription: demoOrder.shippingFeeDescription,
+          totalPrice: demoOrder.totalPrice,
+          totalPaid: paidUpToTarget,
+          remainingAmount: remainingUpToTarget,
+          paymentType: targetPayment
+            ? targetPayment.paymentType
+            : demoOrder.paidAmount === 0
+            ? "UNPAID"
+            : demoOrder.remainingAmount === 0
+            ? "PELUNASAN"
+            : "DP",
+          items: demoOrder.items,
+          paymentMethod: targetPayment ? targetPayment.paymentMethod : "Transfer BCA",
+          accountNumber: "8800123456",
+          accountName: "A.N KonveksiHub Studio",
+          bankName: "BCA",
+          receivedBy: COMPANY_INFO.defaultReceiverName,
+          signatureType: "DEFAULT",
+        };
+        setReceipt(data);
+        const matchedId = findMatchingPaymentPresetId(data);
+        setSelectedMethodId(matchedId);
+        setCustomMethodText(matchedId === CUSTOM_PAYMENT_METHOD_ID ? formatPaymentMethodDisplay(data) : "");
+        const matchedReceiverId = findMatchingReceiverPresetId(data.receivedBy);
+        setSelectedReceiverId(matchedReceiverId);
+      }
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/receipts/${params.id}`);
       if (res.ok) {
@@ -145,8 +228,8 @@ export default function ReceiptPage() {
     setIsSavingReceiver(true);
     setReceiverSavedFeedback(false);
 
-    // Jika sedang melihat Nota Pesanan (belum ada id payment di URL)
-    if (receipt.documentType === "NOTA") {
+    // Jika sedang melihat Nota Pesanan atau Mode Demo (localStorage)
+    if (receipt.documentType === "NOTA" || String(params.id || "").startsWith("demo-ord-")) {
       setReceipt((prev) =>
         prev
           ? {
@@ -219,8 +302,8 @@ export default function ReceiptPage() {
     setIsSavingMethod(true);
     setMethodSavedFeedback(false);
 
-    // Jika sedang melihat Nota Pesanan
-    if (receipt.documentType === "NOTA") {
+    // Jika sedang melihat Nota Pesanan atau Mode Demo (localStorage)
+    if (receipt.documentType === "NOTA" || String(params.id || "").startsWith("demo-ord-")) {
       setReceipt((prev) =>
         prev
           ? {
@@ -487,7 +570,7 @@ export default function ReceiptPage() {
   });
 
   // Susun deskripsi metode pembayaran yang rapi (rekening tujuan tetap format rekening CV Aksara Inovatif)
-  const defaultCvBankFormat = `Transfer ${COMPANY_INFO.banks[0].name} - ${COMPANY_INFO.banks[0].accountName}`;
+  const defaultCvBankFormat = `Transfer ${COMPANY_INFO.banks[0].name} - ${COMPANY_INFO.banks[0].accountNumber} ${COMPANY_INFO.banks[0].accountName}`;
   const displayPaymentMethod =
     receipt.documentType === "NOTA" && (!receipt.accountNumber || receipt.paymentMethod === "Tunai")
       ? defaultCvBankFormat
@@ -495,6 +578,11 @@ export default function ReceiptPage() {
 
   const isMultiItem = Boolean(receipt.items && receipt.items.length > 1);
   const hasShippingFee = Boolean(receipt.shippingFee && Number(receipt.shippingFee) > 0);
+  const previousPaid =
+    receipt.documentType === "NOTA"
+      ? Number(receipt.totalPaid || 0)
+      : Math.max(0, Number(receipt.totalPaid || 0) - Number(receipt.amount || 0));
+  const hasPreviousPaid = previousPaid > 0;
   const itemCount = (receipt.items?.length || 1) + (hasShippingFee ? 1 : 0);
   const rowPadding = itemCount >= 5 ? "1px 0" : itemCount >= 3 ? "2px 0" : "3px 0";
   const tableFontSize = itemCount >= 5 ? "11px" : itemCount >= 4 ? "11.5px" : itemCount >= 3 ? "12px" : "12.5px";
@@ -729,6 +817,27 @@ export default function ReceiptPage() {
             ))}
           </select>
 
+          <label
+            htmlFor="receipt-signature"
+            className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 sm:ml-2"
+          >
+            <PenTool className="w-4 h-4 text-slate-500" />
+            <span>TTD:</span>
+          </label>
+          <select
+            id="receipt-signature"
+            value={receipt.signatureType || "DEFAULT"}
+            disabled={isSavingReceiver}
+            onChange={(e) => handleSignatureTypeChange(e.target.value as SignatureType)}
+            className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs md:text-sm text-slate-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {SIGNATURE_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+
           {isSavingReceiver && (
             <span className="text-xs text-slate-500 flex items-center gap-1">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -753,7 +862,7 @@ export default function ReceiptPage() {
             marginBottom: isFitScreen ? `-${Math.round((1 - scaleFactor) * 480)}px` : undefined,
           }}
         >
-          {/* Receipt Frame - Rasio A5 Landscape */}
+          {/* Receipt Frame - Rasio A5 Landscape (Unslopped Clean Border) */}
           <div
             ref={receiptRef}
             className="receipt-container bg-white"
@@ -763,63 +872,40 @@ export default function ReceiptPage() {
               height: "auto",
               boxSizing: "border-box",
               backgroundColor: "#ffffff",
-              border: "2.8px solid #825927",
-              padding: "3.5px",
+              border: "1.5px solid #cbd5e1",
+              borderRadius: "4px",
+              padding: itemCount >= 5 ? "14px 22px 18px 22px" : "18px 26px 20px 26px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
               position: "relative",
               margin: 0,
-              fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+              fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
             }}
           >
-            {/* Inner Border Frame */}
-            <div
-              style={{
-                border: "1px solid #825927",
-                minHeight: "463px",
-                height: "auto",
-                width: "100%",
-                boxSizing: "border-box",
-                padding: itemCount >= 5 ? "10px 18px 16px 18px" : "12px 22px 16px 22px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                position: "relative",
-                backgroundColor: "#ffffff",
-              }}
-            >
-          {/* Watermark Logo Wayang di Tengah Background */}
+          {/* Watermark Logo K Halus di Tengah Background */}
           <div
             style={{
               position: "absolute",
-              left: "48%",
+              left: "50%",
               top: "52%",
               transform: "translate(-50%, -50%)",
-              opacity: 0.055,
+              opacity: 0.035,
               pointerEvents: "none",
               zIndex: 0,
               display: "flex",
-              flexDirection: "column",
               alignItems: "center",
+              justifyContent: "center",
               userSelect: "none",
             }}
           >
             <img
               src={RECEIPT_LOGO_BASE64}
               alt="Watermark KonveksiHub"
-              width={180}
-              height={180}
-              style={{ width: "180px", height: "180px", objectFit: "contain" }}
+              width={170}
+              height={170}
+              style={{ width: "170px", height: "170px", objectFit: "contain" }}
             />
-            <span
-              style={{
-                fontSize: "13px",
-                fontWeight: "800",
-                letterSpacing: "3px",
-                marginTop: "2px",
-                color: "#825927",
-              }}
-            >
-              KONVEKSIHUB
-            </span>
           </div>
 
           {/* 1. Header (Logo, Nama Perusahaan & Kwitansi No) */}
@@ -827,49 +913,32 @@ export default function ReceiptPage() {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              alignItems: "flex-start",
+              alignItems: "center",
               position: "relative",
               zIndex: 1,
+              paddingBottom: "10px",
+              borderBottom: "2px solid #0066FF",
             }}
           >
-            {/* Kiri: Logo Wayang + Nama Perusahaan */}
-            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <img
-                  src={RECEIPT_LOGO_BASE64}
-                  alt="Logo KonveksiHub"
-                  width={50}
-                  height={55}
-                  style={{ width: "50px", height: "55px", objectFit: "contain" }}
-                />
-                <span
-                  style={{
-                    fontSize: "7px",
-                    fontWeight: "700",
-                    letterSpacing: "0.8px",
-                    color: "#0c2136",
-                    marginTop: "1.5px",
-                  }}
-                >
-                  KONVEKSIHUB
-                </span>
-              </div>
+            {/* Kiri: Logo K + Nama Perusahaan */}
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <img
+                src={RECEIPT_LOGO_BASE64}
+                alt="Logo KonveksiHub"
+                width={44}
+                height={44}
+                style={{ width: "44px", height: "44px", objectFit: "contain", flexShrink: 0 }}
+              />
 
               <div>
                 <h1
                   style={{
-                    fontSize: "24px",
-                    fontWeight: "800",
-                    color: "#0c2136",
+                    fontFamily: "'Mona Sans', 'Inter', sans-serif",
+                    fontSize: "22px",
+                    fontWeight: "900",
+                    color: "#0e0f0c",
                     margin: 0,
-                    letterSpacing: "0.5px",
+                    letterSpacing: "-0.3px",
                     lineHeight: 1.15,
                   }}
                 >
@@ -878,27 +947,27 @@ export default function ReceiptPage() {
                 <p
                   style={{
                     fontSize: "10.5px",
-                    color: "#1e293b",
+                    color: "#454745",
                     margin: "2px 0 0 0",
                     fontWeight: "500",
-                    letterSpacing: "0.2px",
+                    letterSpacing: "0.1px",
                   }}
                 >
-                  {receipt.company.address}. {receipt.company.phone}
+                  {receipt.company.address} · {receipt.company.phone}
                 </p>
               </div>
             </div>
 
-            {/* Kanan: Tipografi KWITANSI / NOTA PESANAN & Nomor (whiteSpace nowrap & flexShrink 0 agar tidak saling tumpang-tindih) */}
+            {/* Kanan: Tipografi KWITANSI / NOTA PESANAN & Nomor */}
             <div style={{ textAlign: "right", whiteSpace: "nowrap", flexShrink: 0, minWidth: "220px" }}>
               <div
                 style={{
-                  fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
-                  fontSize: receipt.documentType === "NOTA" ? "25px" : "32px",
-                  fontWeight: "800",
-                  color: "#0c2136",
-                  letterSpacing: receipt.documentType === "NOTA" ? "1.5px" : "2.5px",
-                  lineHeight: 1.2,
+                  fontFamily: "'Mona Sans', 'Inter', sans-serif",
+                  fontSize: receipt.documentType === "NOTA" ? "22px" : "28px",
+                  fontWeight: "900",
+                  color: "#0e0f0c",
+                  letterSpacing: "1px",
+                  lineHeight: 1.1,
                   whiteSpace: "nowrap",
                 }}
               >
@@ -906,11 +975,11 @@ export default function ReceiptPage() {
               </div>
               <div
                 style={{
-                  fontSize: "14px",
-                  fontWeight: "700",
-                  color: "#0f172a",
+                  fontSize: "12.5px",
+                  fontWeight: "600",
+                  color: "#454745",
                   marginTop: "3px",
-                  letterSpacing: "0.5px",
+                  letterSpacing: "0.3px",
                   whiteSpace: "nowrap",
                 }}
               >
@@ -1030,7 +1099,7 @@ export default function ReceiptPage() {
                       verticalAlign: "top",
                     }}
                   >
-                    {receipt.items && receipt.items.length > 1 ? "RINCIAN ITEM" : "Jumlah"}
+                    {receipt.items && receipt.items.length > 1 ? "RINCIAN ITEM" : "JUMLAH"}
                   </td>
                   <td
                     style={{
@@ -1137,6 +1206,35 @@ export default function ReceiptPage() {
                     </tr>
                   )}
 
+                {/* Baris Pembayaran Sebelumnya jika ada DP / cicilan sebelumnya */}
+                {hasPreviousPaid && (
+                  <tr>
+                    <td
+                      style={{
+                        width: "215px",
+                        padding: rowPadding,
+                        color: "#334155",
+                        fontWeight: 600,
+                        letterSpacing: "0.5px",
+                        verticalAlign: "top",
+                      }}
+                    >
+                      {receipt.documentType === "NOTA" ? "SUDAH DIBAYAR" : "SUDAH DIBAYAR SEBELUMNYA"}
+                    </td>
+                    <td
+                      style={{
+                        padding: rowPadding,
+                        color: "#000000",
+                        fontWeight: 700,
+                        letterSpacing: "0.2px",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      : Rp {previousPaid.toLocaleString("id-ID")},-
+                    </td>
+                  </tr>
+                )}
+
                 {/* Baris Sisa Pembayaran */}
                 {receipt.remainingAmount !== undefined && (
                   <tr>
@@ -1192,43 +1290,33 @@ export default function ReceiptPage() {
                           </span>
                           <span
                             style={{
-                              fontSize: "10px",
-                              fontWeight: 800,
-                              padding: "1.5px 6.5px",
-                              borderRadius: "4px",
-                              backgroundColor: "#fef3c7",
+                              fontSize: "11px",
+                              fontWeight: 700,
                               color: "#b45309",
-                              border: "1px solid #fde68a",
-                              letterSpacing: "0.4px",
-                              lineHeight: 1.2,
+                              letterSpacing: "0.2px",
                               whiteSpace: "nowrap",
                             }}
                           >
                             {receipt.paymentType === "DP"
-                              ? "BELUM LUNAS (DP)"
+                              ? "(Belum Lunas · DP)"
                               : receipt.paymentType === "CICILAN"
-                              ? "BELUM LUNAS (CICILAN)"
-                              : "BELUM LUNAS"}
+                              ? "(Belum Lunas · Cicilan)"
+                              : "(Belum Lunas)"}
                           </span>
                         </div>
                       ) : (
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap" }}>
                           <span style={{ whiteSpace: "nowrap" }}>: Rp 0,-</span>
                           <span
                             style={{
-                              fontSize: "10px",
-                              fontWeight: 800,
-                              padding: "1.5px 6.5px",
-                              borderRadius: "4px",
-                              backgroundColor: "#dcfce7",
-                              color: "#15803d",
-                              border: "1px solid #bbf7d0",
-                              letterSpacing: "0.4px",
-                              lineHeight: 1.2,
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              color: "#0f766e",
+                              letterSpacing: "0.2px",
                               whiteSpace: "nowrap",
                             }}
                           >
-                            LUNAS
+                            (Lunas)
                           </span>
                         </div>
                       )}
@@ -1276,15 +1364,14 @@ export default function ReceiptPage() {
               paddingBottom: "2px",
             }}
           >
-            {/* Kiri: Kotak Nominal Navy dengan Label Status Pembayaran & Sisa Kurang */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            {/* Kiri: Kotak Nominal Persegi Panjang Tegas (Gaya Kwitansi Resmi) */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
               <div
                 style={{
-                  backgroundColor: "#0d2136",
-                  border: "2.8px solid #c59b27",
-                  borderRadius: "12px",
-                  padding: "5px 18px 6px 18px",
-                  boxShadow: "0 3px 8px rgba(0,0,0,0.18)",
+                  backgroundColor: "#ffffff",
+                  border: "1.5px solid #0e0f0c",
+                  borderRadius: "0px",
+                  padding: "8px 18px 9px 18px",
                   display: "inline-flex",
                   flexDirection: "column",
                   alignItems: "flex-start",
@@ -1292,13 +1379,12 @@ export default function ReceiptPage() {
                   width: "fit-content",
                 }}
               >
-                {/* Keterangan Pembayaran: DP / CICILAN / PELUNASAN / BELUM DIBAYAR */}
                 <div
                   style={{
-                    fontSize: "9px",
-                    fontWeight: "800",
-                    color: "#fcd34d",
-                    letterSpacing: "0.8px",
+                    fontSize: "9.5px",
+                    fontWeight: "700",
+                    color: "#454745",
+                    letterSpacing: "0.6px",
                     textTransform: "uppercase",
                     display: "flex",
                     alignItems: "center",
@@ -1310,22 +1396,19 @@ export default function ReceiptPage() {
                 >
                   <span>
                     {receipt.documentType === "NOTA" || receipt.paymentType === "UNPAID"
-                      ? "TOTAL TAGIHAN :"
-                      : "PEMBAYARAN :"}
+                      ? "TOTAL TAGIHAN"
+                      : "PEMBAYARAN"}
                   </span>
+                  <span style={{ color: "#cbd5e1" }}>·</span>
                   <span
                     style={{
-                      backgroundColor:
+                      color:
                         receipt.paymentType === "UNPAID"
-                          ? "#991b1b"
+                          ? "#b91c1c"
                           : receipt.remainingAmount && receipt.remainingAmount > 0
-                          ? "#78350f"
-                          : "#14532d",
-                      color: "#ffffff",
-                      padding: "1px 6px",
-                      borderRadius: "3px",
-                      fontSize: "8.5px",
-                      letterSpacing: "0.5px",
+                          ? "#b45309"
+                          : "#0f766e",
+                      fontWeight: "800",
                     }}
                   >
                     {receipt.paymentType === "UNPAID"
@@ -1338,21 +1421,22 @@ export default function ReceiptPage() {
                   </span>
                 </div>
 
-                {/* Nominal Angka Utama - whiteSpace nowrap agar Rp dan angka tidak pernah patah 2 baris */}
+                {/* Nominal Angka Utama */}
                 <div
                   style={{
+                    fontFamily: "'Mona Sans', 'Inter', sans-serif",
                     fontSize: "24px",
-                    fontWeight: "800",
-                    color: "#ffffff",
-                    letterSpacing: "0.5px",
+                    fontWeight: "900",
+                    color: "#0e0f0c",
+                    letterSpacing: "-0.3px",
                     lineHeight: 1.1,
                     whiteSpace: "nowrap",
                     display: "flex",
                     alignItems: "baseline",
-                    gap: "6px",
+                    gap: "5px",
                   }}
                 >
-                  <span style={{ fontSize: "16px", fontWeight: "700", opacity: 0.9 }}>Rp</span>
+                  <span style={{ fontSize: "15px", fontWeight: "700", color: "#454745" }}>Rp</span>
                   <span>{receipt.amount.toLocaleString("id-ID")}</span>
                 </div>
               </div>
@@ -1428,15 +1512,56 @@ export default function ReceiptPage() {
                 {receipt.documentType === "NOTA" ? "Hormat Kami" : "Penerima"}
               </div>
 
-              {/* Area Tanda Tangan Kosong (Mode Portofolio: tanpa TTD & stempel) */}
+              {/* Area Stempel & Tanda Tangan Fiktif (SVG) */}
               <div
                 style={{
                   position: "relative",
                   width: "160px",
-                  height: "68px",
+                  height: "76px",
                   margin: "1px auto",
                 }}
-              />
+              >
+                {receipt.signatureType !== "NONE" && (
+                  <img
+                    src={
+                      receipt.signatureType === "AHMAD"
+                        ? RECEIPT_TTD_AHMAD_BASE64
+                        : RECEIPT_TTD_BASE64
+                    }
+                    alt={`Tanda Tangan ${receipt.receivedBy}`}
+                    width={112}
+                    height={76}
+                    style={{
+                      position: "absolute",
+                      left: receipt.signatureType === "AHMAD" ? "38px" : "44px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      width: receipt.signatureType === "AHMAD" ? "112px" : "102px",
+                      height: receipt.signatureType === "AHMAD" ? "76px" : "70px",
+                      objectFit: "contain",
+                      zIndex: 1,
+                    }}
+                  />
+                )}
+
+                <img
+                  src={RECEIPT_STEMPEL_BASE64}
+                  alt="Stempel KonveksiHub"
+                  width={76}
+                  height={76}
+                  style={{
+                    position: "absolute",
+                    left: receipt.signatureType === "NONE" ? "42px" : "4px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    width: "76px",
+                    height: "76px",
+                    objectFit: "contain",
+                    mixBlendMode: "multiply",
+                    zIndex: 2,
+                  }}
+                />
+              </div>
 
               {/* Nama Penerima */}
               <div
@@ -1454,7 +1579,6 @@ export default function ReceiptPage() {
           </div>
         </div>
       </div>
-        </div>
       </div>
 
       {/* Modal Pratinjau Gambar Khusus iPhone / Mobile (100% Solusi Gambar Berantakan / Gagal Simpan) */}

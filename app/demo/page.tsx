@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Pencil,
   Plus,
   Printer,
   RotateCcw,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import { formatRupiah, formatDate } from "@/lib/utils";
 import { ORDER_STATUS_LABELS, UNIT_OPTIONS } from "@/lib/company-config";
-import { numberToWords } from "@/lib/number-to-words";
 import {
   DemoOrder,
   loadDemoOrders,
@@ -34,10 +34,15 @@ export default function DemoDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [dateRange, setDateRange] = useState<"ALL" | "TODAY" | "7D">("ALL");
 
-  // Modals
+  // Modals & Inline Editing
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [receiptOrder, setReceiptOrder] = useState<DemoOrder | null>(null);
+  const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false);
+  const [editingPaymentId, setEditingPaymentId] = useState<string | null>(null);
+  const [editPayAmount, setEditPayAmount] = useState<number>(0);
+  const [editPayType, setEditPayType] = useState<"DP" | "CICILAN" | "PELUNASAN">("CICILAN");
+  const [editPayMethod, setEditPayMethod] = useState("Transfer Bank");
 
   // Add Order Form State
   const [customerName, setCustomerName] = useState("");
@@ -70,7 +75,6 @@ export default function DemoDashboardPage() {
     const fresh = resetDemoOrders();
     setOrders(fresh);
     setSelectedOrderId(null);
-    setReceiptOrder(null);
   };
 
   const filteredByDate = useMemo(() => {
@@ -106,12 +110,77 @@ export default function DemoDashboardPage() {
     [orders, selectedOrderId]
   );
 
+  const openNewOrderModal = () => {
+    setEditingOrderId(null);
+    setCustomerName("");
+    setCustomerPhone("");
+    setItemDesc("");
+    setItemQty(50);
+    setItemUnit("pcs");
+    setItemPrice(50000);
+    setShippingFee(0);
+    setInitialDp(0);
+    setDpMethod("Transfer Bank");
+    setIsAddOpen(true);
+  };
+
+  const openEditOrderModal = (order: DemoOrder) => {
+    setEditingOrderId(order.id);
+    setCustomerName(order.customer.name);
+    setCustomerPhone(order.customer.phone === "08xx-xxxx-xxxx" ? "" : order.customer.phone);
+    setItemDesc(order.description);
+    setItemQty(order.quantity);
+    setItemUnit(order.unit || "pcs");
+    setItemPrice(
+      order.items[0]?.pricePerUnit ||
+        Math.round((order.totalPrice - (order.shippingFee || 0)) / Math.max(1, order.quantity))
+    );
+    setShippingFee(order.shippingFee || 0);
+    setIsAddOpen(true);
+  };
+
   const handleCreateOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !itemDesc.trim() || itemQty <= 0 || itemPrice <= 0) return;
 
     const subtotal = itemQty * itemPrice;
     const totalPrice = subtotal + (shippingFee || 0);
+
+    if (editingOrderId) {
+      const next = orders.map((o) => {
+        if (o.id !== editingOrderId) return o;
+        const nextRemaining = Math.max(0, totalPrice - o.paidAmount);
+        return {
+          ...o,
+          description: itemDesc.trim(),
+          quantity: itemQty,
+          unit: itemUnit,
+          totalPrice,
+          shippingFee: shippingFee || 0,
+          shippingFeeDescription: shippingFee > 0 ? o.shippingFeeDescription || "Ongkos Kirim" : undefined,
+          remainingAmount: nextRemaining,
+          customer: {
+            name: customerName.trim(),
+            phone: customerPhone.trim() || "08xx-xxxx-xxxx",
+          },
+          items: [
+            {
+              id: o.items[0]?.id || `demo-item-${Date.now()}`,
+              description: itemDesc.trim(),
+              quantity: itemQty,
+              unit: itemUnit,
+              pricePerUnit: itemPrice,
+              subtotal,
+            },
+          ],
+        };
+      });
+      updateOrders(next);
+      setIsAddOpen(false);
+      setEditingOrderId(null);
+      return;
+    }
+
     const paidAmount = Math.min(Math.max(0, initialDp || 0), totalPrice);
     const remainingAmount = Math.max(0, totalPrice - paidAmount);
     const seq = orders.length + 42;
@@ -208,7 +277,80 @@ export default function DemoDashboardPage() {
     );
 
     updateOrders(next);
-    setPayAmount(0);
+    setPayAmount(nextRemaining);
+    setIsPaymentFormOpen(false);
+  };
+
+  const handleUpdatePaymentMethodInline = (
+    orderId: string,
+    paymentId: string,
+    nextMethod: string
+  ) => {
+    const next = orders.map((o) => {
+      if (o.id !== orderId) return o;
+      return {
+        ...o,
+        payments: o.payments.map((p) =>
+          p.id === paymentId ? { ...p, paymentMethod: nextMethod } : p
+        ),
+      };
+    });
+    updateOrders(next);
+  };
+
+  const handleSavePaymentEdit = (orderId: string, paymentId: string) => {
+    if (editPayAmount <= 0) return;
+    const next = orders.map((o) => {
+      if (o.id !== orderId) return o;
+      const nextPayments = o.payments.map((p) =>
+        p.id === paymentId
+          ? {
+              ...p,
+              amount: editPayAmount,
+              paymentType: editPayType,
+              paymentMethod: editPayMethod,
+            }
+          : p
+      );
+      const nextPaid = nextPayments.reduce((sum, p) => sum + p.amount, 0);
+      const nextRemaining = Math.max(0, o.totalPrice - nextPaid);
+      const nextStatus: DemoOrder["status"] =
+        nextRemaining === 0
+          ? "COMPLETED"
+          : o.status === "COMPLETED"
+          ? "PRODUCTION"
+          : o.status;
+      return {
+        ...o,
+        paidAmount: nextPaid,
+        remainingAmount: nextRemaining,
+        status: nextStatus,
+        payments: nextPayments,
+      };
+    });
+    updateOrders(next);
+    setEditingPaymentId(null);
+  };
+
+  const handleDeletePayment = (orderId: string, paymentId: string) => {
+    const next = orders.map((o) => {
+      if (o.id !== orderId) return o;
+      const nextPayments = o.payments.filter((p) => p.id !== paymentId);
+      const nextPaid = nextPayments.reduce((sum, p) => sum + p.amount, 0);
+      const nextRemaining = Math.max(0, o.totalPrice - nextPaid);
+      const nextStatus =
+        nextRemaining > 0 && o.status === "COMPLETED" ? "PRODUCTION" : o.status;
+      return {
+        ...o,
+        paidAmount: nextPaid,
+        remainingAmount: nextRemaining,
+        status: nextStatus,
+        payments: nextPayments,
+      };
+    });
+    updateOrders(next);
+    const updated = next.find((o) => o.id === orderId);
+    if (updated) setPayAmount(updated.remainingAmount);
   };
 
   const handleDeleteOrder = (orderId: string) => {
@@ -273,7 +415,7 @@ export default function DemoDashboardPage() {
             </Link>
             <button
               type="button"
-              onClick={() => setIsAddOpen(true)}
+              onClick={openNewOrderModal}
               className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
@@ -400,6 +542,8 @@ export default function DemoDashboardPage() {
                       onClick={() => {
                         setSelectedOrderId(order.id);
                         setPayAmount(order.remainingAmount);
+                        setIsPaymentFormOpen(false);
+                        setEditingPaymentId(null);
                       }}
                       className="hover:bg-[#FAFAFB] cursor-pointer transition-colors"
                     >
@@ -438,14 +582,14 @@ export default function DemoDashboardPage() {
                         className="py-3.5 px-5 text-right space-x-1"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setReceiptOrder(order)}
-                          className="p-2 rounded-lg text-[#454745] hover:text-[#0066FF] hover:bg-[#EFF6FF] cursor-pointer transition-colors"
-                          title="Lihat Kwitansi"
+                        <Link
+                          href={`/receipts/${order.id}`}
+                          target="_blank"
+                          className="inline-flex p-2 rounded-lg text-[#454745] hover:text-[#0066FF] hover:bg-[#EFF6FF] cursor-pointer transition-colors"
+                          title="Cetak Kwitansi"
                         >
                           <Printer className="w-4 h-4" />
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => handleDeleteOrder(order.id)}
@@ -464,15 +608,20 @@ export default function DemoDashboardPage() {
         </div>
       </main>
 
-      {/* Modal: Buat Pesanan Baru */}
+      {/* Modal: Buat / Edit Pesanan */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E5E8] max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8] mb-4">
-              <h2 className="text-lg font-bold text-[#0E0F0C]">Buat Pesanan Demo</h2>
+              <h2 className="text-lg font-bold text-[#0E0F0C]">
+                {editingOrderId ? "Edit Pesanan Demo" : "Buat Pesanan Demo"}
+              </h2>
               <button
                 type="button"
-                onClick={() => setIsAddOpen(false)}
+                onClick={() => {
+                  setIsAddOpen(false);
+                  setEditingOrderId(null);
+                }}
                 className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -558,7 +707,7 @@ export default function DemoDashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className={`grid grid-cols-1 ${editingOrderId ? "" : "sm:grid-cols-3"} gap-3`}>
                 <div>
                   <label className="block text-xs font-semibold text-[#454745] mb-1">Ongkir (Rp)</label>
                   <input
@@ -569,28 +718,32 @@ export default function DemoDashboardPage() {
                     className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#454745] mb-1">DP Awal (Rp)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={initialDp}
-                    onChange={(e) => setInitialDp(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#454745] mb-1">Metode</label>
-                  <select
-                    value={dpMethod}
-                    onChange={(e) => setDpMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
-                  >
-                    <option value="Transfer Bank">Transfer Bank</option>
-                    <option value="QRIS">QRIS</option>
-                    <option value="Tunai / Cash">Tunai / Cash</option>
-                  </select>
-                </div>
+                {!editingOrderId && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#454745] mb-1">DP Awal (Rp)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={initialDp}
+                        onChange={(e) => setInitialDp(Number(e.target.value))}
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#454745] mb-1">Metode</label>
+                      <select
+                        value={dpMethod}
+                        onChange={(e) => setDpMethod(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
+                      >
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="Tunai / Cash">Tunai / Cash</option>
+                      </select>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#F5F6F7] flex justify-between items-center">
@@ -603,7 +756,10 @@ export default function DemoDashboardPage() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddOpen(false)}
+                  onClick={() => {
+                    setIsAddOpen(false);
+                    setEditingOrderId(null);
+                  }}
                   className="px-4 py-2 rounded-full border border-[#E2E5E8] font-semibold cursor-pointer hover:bg-[#F5F6F7]"
                 >
                   Batal
@@ -612,7 +768,7 @@ export default function DemoDashboardPage() {
                   type="submit"
                   className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold cursor-pointer"
                 >
-                  Simpan Pesanan
+                  {editingOrderId ? "Simpan Perubahan" : "Simpan Pesanan"}
                 </button>
               </div>
             </form>
@@ -620,207 +776,435 @@ export default function DemoDashboardPage() {
         </div>
       )}
 
-      {/* Modal: Detail Order & Tambah Pembayaran */}
+      {/* Modal: Detail Pesanan */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 border border-[#E2E5E8] max-h-[90vh] overflow-y-auto space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8]">
-              <div>
-                <h2 className="text-lg font-bold text-[#0E0F0C]">
-                  {selectedOrder.orderNumber}
-                </h2>
-                <p className="text-xs text-[#454745]">
-                  {selectedOrder.customer.name} · {selectedOrder.customer.phone}
+        <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg max-w-2xl w-full border border-[#CBD5E1] shadow-xl max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="px-5 py-3.5 border-b border-[#E2E5E8] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shrink-0 bg-white">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2
+                    className="text-base sm:text-lg font-extrabold text-[#0E0F0C] tracking-tight"
+                    style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+                  >
+                    Detail Pesanan
+                  </h2>
+                  <span className="px-2 py-0.5 rounded border border-[#CBD5E1] bg-[#F5F6F7] text-[11px] font-bold font-mono text-[#0E0F0C]">
+                    {selectedOrder.orderNumber}
+                  </span>
+                </div>
+                <p className="text-xs text-[#454745] mt-0.5">
+                  Dibuat: {formatDate(new Date(selectedOrder.orderDate))}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrderId(null)}
-                className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Link
+                  href={`/receipts/${selectedOrder.id}?doc=nota`}
+                  target="_blank"
+                  className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#F5F6F7] text-[#0E0F0C] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <span>Cetak Nota</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEditOrderModal(selectedOrder)}
+                  className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#F5F6F7] text-[#0E0F0C] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Pencil className="w-3.5 h-3.5 text-[#0066FF]" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteOrder(selectedOrder.id)}
+                  className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] bg-white hover:bg-rose-50 hover:border-rose-300 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Hapus</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderId(null)}
+                  className="p-1.5 rounded-md text-[#454745] hover:text-[#0E0F0C] hover:bg-[#F5F6F7] cursor-pointer transition-colors"
+                  aria-label="Tutup modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            {/* Status Switcher */}
-            <div>
-              <div className="text-xs font-semibold text-[#454745] mb-2">
-                Status Produksi
+            {/* Scrollable Body */}
+            <div className="px-5 py-4 overflow-y-auto space-y-4 flex-1">
+              {/* INFORMASI PELANGGAN */}
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#454745] mb-1.5">
+                  Informasi Pelanggan
+                </div>
+                <div className="rounded-md border border-[#CBD5E1] divide-y divide-[#E2E5E8] text-sm">
+                  <div className="flex items-center justify-between px-3.5 py-2">
+                    <span className="text-[#454745]">Nama</span>
+                    <span className="font-bold text-[#0E0F0C]">{selectedOrder.customer.name}</span>
+                  </div>
+                  {selectedOrder.customer.phone &&
+                    selectedOrder.customer.phone !== "08xx-xxxx-xxxx" && (
+                      <div className="flex items-center justify-between px-3.5 py-2">
+                        <span className="text-[#454745]">No. WhatsApp</span>
+                        <span className="font-medium text-[#0E0F0C] tabular-nums">
+                          {selectedOrder.customer.phone}
+                        </span>
+                      </div>
+                    )}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(["PENDING", "PRODUCTION", "READY", "COMPLETED", "CANCELLED"] as const).map(
-                  (st) => (
+
+              {/* DETAIL PESANAN */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#454745]">
+                    Detail Pesanan
+                  </span>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-[#454745] font-medium">Status:</span>
+                    <select
+                      value={selectedOrder.status}
+                      onChange={(e) =>
+                        handleStatusChange(
+                          selectedOrder.id,
+                          e.target.value as DemoOrder["status"]
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-md border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0E0F0C] focus:outline-none focus:border-[#0066FF] cursor-pointer"
+                    >
+                      {(["PENDING", "PRODUCTION", "READY", "COMPLETED", "CANCELLED"] as const).map(
+                        (st) => (
+                          <option key={st} value={st}>
+                            {ORDER_STATUS_LABELS[st]}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="rounded-md border border-[#CBD5E1] divide-y divide-[#E2E5E8] text-sm">
+                  <div className="flex items-center justify-between gap-4 px-3.5 py-2">
+                    <span className="text-[#454745]">Produk / Deskripsi</span>
+                    <span className="font-semibold text-[#0E0F0C] text-right">
+                      {selectedOrder.description}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-2">
+                    <span className="text-[#454745]">Jumlah (Qty)</span>
+                    <span className="font-semibold text-[#0E0F0C] tabular-nums">
+                      {selectedOrder.quantity} {selectedOrder.unit}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-2">
+                    <span className="text-[#454745]">Harga per Satuan</span>
+                    <span className="font-semibold text-[#0E0F0C] tabular-nums">
+                      {formatRupiah(
+                        selectedOrder.items[0]?.pricePerUnit ||
+                          Math.round(
+                            (selectedOrder.totalPrice - (selectedOrder.shippingFee || 0)) /
+                              Math.max(1, selectedOrder.quantity)
+                          )
+                      )}
+                    </span>
+                  </div>
+                  {selectedOrder.shippingFee > 0 && (
+                    <div className="flex items-center justify-between px-3.5 py-2">
+                      <span className="text-[#454745]">
+                        {selectedOrder.shippingFeeDescription || "Ongkos Kirim"}
+                      </span>
+                      <span className="font-semibold text-[#0E0F0C] tabular-nums">
+                        {formatRupiah(selectedOrder.shippingFee)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#F8FAFC]">
+                    <span className="font-bold text-[#0E0F0C]">Total Tagihan</span>
+                    <span className="font-extrabold text-[#0E0F0C] tabular-nums">
+                      {formatRupiah(selectedOrder.totalPrice)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* STATUS PEMBAYARAN */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#454745]">
+                    Status Pembayaran
+                  </span>
+                  {selectedOrder.remainingAmount > 0 && (
                     <button
-                      key={st}
                       type="button"
-                      onClick={() => handleStatusChange(selectedOrder.id, st)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
-                        selectedOrder.status === st
-                          ? "bg-[#0E0F0C] text-white"
-                          : "bg-[#F5F6F7] text-[#454745] hover:text-[#0E0F0C]"
+                      onClick={() => {
+                        setIsPaymentFormOpen((prev) => !prev);
+                        setPayAmount(selectedOrder.remainingAmount);
+                      }}
+                      className="px-3 py-1 rounded-md bg-[#0E0F0C] hover:bg-black text-white text-xs font-semibold cursor-pointer transition-colors"
+                    >
+                      + Terima Pembayaran
+                    </button>
+                  )}
+                </div>
+
+                <div className="rounded-md border border-[#CBD5E1] divide-y divide-[#E2E5E8] text-sm">
+                  <div className="flex items-center justify-between px-3.5 py-2">
+                    <span className="text-[#454745]">Sudah Dibayar</span>
+                    <span className="font-bold text-[#0F766E] tabular-nums">
+                      {formatRupiah(selectedOrder.paidAmount)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#F8FAFC]">
+                    <span className="font-bold text-[#0E0F0C]">Sisa Tagihan</span>
+                    <span
+                      className={`font-extrabold tabular-nums ${
+                        selectedOrder.remainingAmount === 0 ? "text-[#0F766E]" : "text-[#0E0F0C]"
                       }`}
                     >
-                      {ORDER_STATUS_LABELS[st]}
+                      {selectedOrder.remainingAmount === 0
+                        ? "Lunas (Rp 0)"
+                        : formatRupiah(selectedOrder.remainingAmount)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Form Terima Pembayaran (toggle) */}
+                {isPaymentFormOpen && selectedOrder.remainingAmount > 0 && (
+                  <form
+                    onSubmit={handleAddPayment}
+                    className="mt-2.5 p-3.5 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#0E0F0C]">
+                        Catat Cicilan / Pelunasan
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setIsPaymentFormOpen(false)}
+                        className="text-xs font-medium text-[#454745] hover:text-[#0E0F0C] cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+                      <input
+                        type="number"
+                        min={1}
+                        max={selectedOrder.remainingAmount}
+                        required
+                        value={payAmount || ""}
+                        onChange={(e) => setPayAmount(Number(e.target.value))}
+                        placeholder="Nominal"
+                        className="px-3 py-1.5 rounded-md border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#0066FF]"
+                      />
+                      <select
+                        value={payType}
+                        onChange={(e) =>
+                          setPayType(e.target.value as "DP" | "CICILAN" | "PELUNASAN")
+                        }
+                        className="px-3 py-1.5 rounded-md border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#0066FF]"
+                      >
+                        <option value="CICILAN">Cicilan</option>
+                        <option value="PELUNASAN">Pelunasan</option>
+                        <option value="DP">DP</option>
+                      </select>
+                      <select
+                        value={payMethod}
+                        onChange={(e) => setPayMethod(e.target.value)}
+                        className="px-3 py-1.5 rounded-md border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#0066FF]"
+                      >
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="Tunai / Cash">Tunai / Cash</option>
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-2 rounded-md bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                    >
+                      Simpan Pembayaran
                     </button>
-                  )
+                  </form>
+                )}
+              </div>
+
+              {/* RIWAYAT KWITANSI / PEMBAYARAN */}
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#454745] mb-1.5">
+                  Riwayat Kwitansi / Pembayaran ({selectedOrder.payments.length})
+                </div>
+                {selectedOrder.payments.length === 0 ? (
+                  <div className="p-4 rounded-md border border-dashed border-[#CBD5E1] text-xs text-[#454745] text-center">
+                    Belum ada pembayaran yang tercatat untuk pesanan ini.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedOrder.payments.map((pay) => {
+                      const isEditingPay = editingPaymentId === pay.id;
+                      const payLabel =
+                        pay.paymentType === "DP"
+                          ? "DP"
+                          : pay.paymentType === "PELUNASAN"
+                          ? "Pelunasan"
+                          : "Cicilan";
+
+                      return (
+                        <div
+                          key={pay.id}
+                          className="p-3.5 rounded-md border border-[#CBD5E1] bg-white space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-block px-2 py-0.5 rounded border border-[#CBD5E1] bg-[#F5F6F7] text-[11px] font-bold font-mono text-[#0E0F0C]">
+                              {pay.receiptNumber}
+                            </span>
+                            <div className="flex items-center gap-3 text-xs font-semibold">
+                              <Link
+                                href={`/receipts/${selectedOrder.id}?paymentId=${pay.id}`}
+                                target="_blank"
+                                className="inline-flex items-center gap-1 text-[#0066FF] hover:text-[#0052CC] cursor-pointer"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                                <span>Cetak</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isEditingPay) {
+                                    setEditingPaymentId(null);
+                                  } else {
+                                    setEditingPaymentId(pay.id);
+                                    setEditPayAmount(pay.amount);
+                                    setEditPayType(pay.paymentType);
+                                    setEditPayMethod(pay.paymentMethod);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 text-[#454745] hover:text-[#0E0F0C] cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span>{isEditingPay ? "Batal" : "Edit"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePayment(selectedOrder.id, pay.id)}
+                                className="inline-flex items-center gap-1 text-rose-600 hover:text-rose-700 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {isEditingPay ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+                              <input
+                                type="number"
+                                min={1}
+                                value={editPayAmount || ""}
+                                onChange={(e) => setEditPayAmount(Number(e.target.value))}
+                                className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] text-xs bg-white focus:outline-none focus:border-[#0066FF]"
+                              />
+                              <select
+                                value={editPayType}
+                                onChange={(e) =>
+                                  setEditPayType(
+                                    e.target.value as "DP" | "CICILAN" | "PELUNASAN"
+                                  )
+                                }
+                                className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] text-xs bg-white focus:outline-none focus:border-[#0066FF]"
+                              >
+                                <option value="DP">DP</option>
+                                <option value="CICILAN">Cicilan</option>
+                                <option value="PELUNASAN">Pelunasan</option>
+                              </select>
+                              <select
+                                value={editPayMethod}
+                                onChange={(e) => setEditPayMethod(e.target.value)}
+                                className="px-2.5 py-1.5 rounded-md border border-[#CBD5E1] text-xs bg-white focus:outline-none focus:border-[#0066FF]"
+                              >
+                                <option value="Transfer Bank">Transfer Bank</option>
+                                <option value="QRIS">QRIS</option>
+                                <option value="Tunai / Cash">Tunai / Cash</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => handleSavePaymentEdit(selectedOrder.id, pay.id)}
+                                className="px-3 py-1.5 rounded-md bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs font-semibold cursor-pointer"
+                              >
+                                Simpan
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="text-xs font-semibold text-[#0E0F0C]">
+                                  {payLabel} · {pay.paymentMethod}
+                                </div>
+                                <select
+                                  value={pay.paymentMethod}
+                                  onChange={(e) =>
+                                    handleUpdatePaymentMethodInline(
+                                      selectedOrder.id,
+                                      pay.id,
+                                      e.target.value
+                                    )
+                                  }
+                                  className="px-2 py-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-xs text-[#0E0F0C] focus:outline-none focus:border-[#0066FF] cursor-pointer"
+                                >
+                                  <option value="Transfer Bank">Transfer Bank</option>
+                                  <option value="QRIS">QRIS</option>
+                                  <option value="Tunai / Cash">Tunai / Cash</option>
+                                </select>
+                              </div>
+
+                              <div className="flex items-center justify-between pt-1 border-t border-[#F1F5F9]">
+                                <span className="text-[11px] text-[#454745]">
+                                  {formatDate(new Date(pay.paymentDate))}
+                                </span>
+                                <span className="text-sm font-extrabold text-[#0E0F0C] tabular-nums">
+                                  {formatRupiah(pay.amount)}
+                                </span>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Payment Summary */}
-            <div className="grid grid-cols-3 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-[#F5F6F7]">
-                <div className="text-xs text-[#454745]">Total</div>
-                <div className="font-bold text-[#0E0F0C] mt-0.5">
-                  {formatRupiah(selectedOrder.totalPrice)}
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F5F6F7]">
-                <div className="text-xs text-[#454745]">Terbayar</div>
-                <div className="font-bold text-[#0F766E] mt-0.5">
-                  {formatRupiah(selectedOrder.paidAmount)}
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F5F6F7]">
-                <div className="text-xs text-[#454745]">Sisa</div>
-                <div className="font-bold text-[#0E0F0C] mt-0.5">
-                  {formatRupiah(selectedOrder.remainingAmount)}
-                </div>
-              </div>
-            </div>
-
-            {/* Add Payment Form */}
-            {selectedOrder.remainingAmount > 0 && (
-              <form
-                onSubmit={handleAddPayment}
-                className="p-4 rounded-xl bg-[#F5F6F7] space-y-3"
+            {/* Footer */}
+            <div className="px-5 py-3.5 border-t border-[#E2E5E8] flex items-center justify-between gap-2 shrink-0 bg-[#F8FAFC]">
+              <button
+                type="button"
+                onClick={() => handleDeleteOrder(selectedOrder.id)}
+                className="px-3.5 py-2 rounded-md border border-[#CBD5E1] bg-white hover:bg-rose-50 hover:border-rose-300 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <div className="text-xs font-bold text-[#0E0F0C]">
-                  Catat Cicilan / Pelunasan
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
-                  <input
-                    type="number"
-                    min={1}
-                    max={selectedOrder.remainingAmount}
-                    required
-                    value={payAmount || ""}
-                    onChange={(e) => setPayAmount(Number(e.target.value))}
-                    placeholder="Nominal"
-                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
-                  />
-                  <select
-                    value={payType}
-                    onChange={(e) => setPayType(e.target.value as "DP" | "CICILAN" | "PELUNASAN")}
-                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
-                  >
-                    <option value="CICILAN">Cicilan</option>
-                    <option value="PELUNASAN">Pelunasan</option>
-                    <option value="DP">DP</option>
-                  </select>
-                  <select
-                    value={payMethod}
-                    onChange={(e) => setPayMethod(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
-                  >
-                    <option value="Transfer Bank">Transfer Bank</option>
-                    <option value="QRIS">QRIS</option>
-                    <option value="Tunai / Cash">Tunai / Cash</option>
-                  </select>
-                </div>
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus Pesanan Ini</span>
+              </button>
+              <div className="flex items-center gap-2">
                 <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                  type="button"
+                  onClick={() => openEditOrderModal(selectedOrder)}
+                  className="px-4 py-2 rounded-md bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  Simpan Pembayaran
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Pesanan</span>
                 </button>
-              </form>
-            )}
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E5E8]">
-              <button
-                type="button"
-                onClick={() => {
-                  setReceiptOrder(selectedOrder);
-                  setSelectedOrderId(null);
-                }}
-                className="px-4 py-2 rounded-full bg-[#0E0F0C] hover:bg-black text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Buka Kwitansi &amp; Terbilang</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: Kwitansi Demo (Tanpa TTD, Stempel, & No Rekening) */}
-      {receiptOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E5E8] space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8]">
-              <div>
-                <div className="text-xs font-semibold text-[#0066FF]">KWITANSI DEMO</div>
-                <h3 className="text-lg font-bold text-[#0E0F0C]">KonveksiHub</h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderId(null)}
+                  className="px-4 py-2 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#F5F6F7] text-[#0E0F0C] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  Tutup
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setReceiptOrder(null)}
-                className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#454745]">No. Order</span>
-                <span className="font-bold text-[#0E0F0C]">{receiptOrder.orderNumber}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#454745]">Pelanggan</span>
-                <span className="font-semibold text-[#0E0F0C]">{receiptOrder.customer.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#454745]">Pesanan</span>
-                <span className="font-semibold text-[#0E0F0C]">
-                  {receiptOrder.description} ({receiptOrder.quantity} {receiptOrder.unit})
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#454745]">Sudah Dibayar</span>
-                <span className="font-bold text-[#0F766E]">
-                  {formatRupiah(receiptOrder.paidAmount)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#454745]">Sisa Tagihan</span>
-                <span className="font-bold text-[#0E0F0C]">
-                  {receiptOrder.remainingAmount === 0
-                    ? "Rp 0 (LUNAS)"
-                    : formatRupiah(receiptOrder.remainingAmount)}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#F5F6F7]">
-              <div className="text-xs text-[#454745]">Terbilang Otomatis:</div>
-              <div className="text-sm font-bold text-[#0E0F0C] mt-1">
-                {receiptOrder.paidAmount > 0
-                  ? `${numberToWords(receiptOrder.paidAmount)} Rupiah`
-                  : "Nol Rupiah"}
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Cetak Kwitansi</span>
-              </button>
             </div>
           </div>
         </div>

@@ -1,42 +1,40 @@
 // Company Information for Receipt/Invoice
 export const COMPANY_INFO = {
   name: "KONVEKSIHUB",
-  address: "Indonesia",
-  phone: "08xx-xxxx-xxxx",
-  logo: "/logo.png", // Path to company logo
+  address: "Jl. Merdeka Raya No. 88, Bandung",
+  phone: "Telp. 0812-0000-8899",
+  logo: "/logo.png",
 
-  // Bank accounts for transfer (disembunyikan untuk portofolio)
+  // Rekening fiktif untuk demo portofolio
   banks: [
     {
       id: "bca-cv",
       name: "BCA",
-      accountNumber: "",
-      accountName: "A.N KonveksiHub",
+      accountNumber: "8800123456",
+      accountName: "A.N KonveksiHub Studio",
     },
     {
-      id: "qris-cv",
-      name: "QRIS",
-      accountNumber: "",
-      accountName: "KonveksiHub Official",
+      id: "mandiri-cv",
+      name: "Mandiri",
+      accountNumber: "130009876543",
+      accountName: "A.N KonveksiHub Studio",
     },
   ],
 
-  // Default receiver name for receipts
-  defaultReceiverName: "Admin Konveksi",
+  defaultReceiverName: "Budi Santoso",
 
-  // Default official bank account
   defaultBank: {
     id: "bca-cv",
     name: "BCA",
-    accountNumber: "",
-    accountName: "A.N KonveksiHub",
+    accountNumber: "8800123456",
+    accountName: "A.N KonveksiHub Studio",
     paymentMethod: "Transfer BCA",
-    displayText: "Transfer BCA - A.N KonveksiHub",
+    displayText: "Transfer BCA - 8800123456 A.N KonveksiHub Studio",
   },
-  accountNumber: "",
-  accountName: "A.N KonveksiHub",
+  accountNumber: "8800123456",
+  accountName: "A.N KonveksiHub Studio",
   bankName: "BCA",
-  defaultBankInfo: "Transfer BCA - A.N KonveksiHub",
+  defaultBankInfo: "Transfer BCA - 8800123456 A.N KonveksiHub Studio",
 };
 
 export interface ReceiverPreset {
@@ -50,16 +48,16 @@ export type SignatureType = "DEFAULT" | "AHMAD" | "NONE";
 
 export const RECEIVER_PRESETS: ReceiverPreset[] = [
   {
-    id: "admin",
-    label: "Admin Konveksi",
-    name: "Admin Konveksi",
-    defaultSignatureType: "NONE",
+    id: "budi",
+    label: "Budi Santoso",
+    name: "Budi Santoso",
+    defaultSignatureType: "DEFAULT",
   },
   {
-    id: "kasir",
-    label: "Kasir / Keuangan",
-    name: "Kasir / Keuangan",
-    defaultSignatureType: "NONE",
+    id: "rina",
+    label: "Rina Wijaya",
+    name: "Rina Wijaya",
+    defaultSignatureType: "AHMAD",
   },
 ];
 
@@ -75,7 +73,9 @@ export const SIGNATURE_OPTIONS: Array<{
   id: SignatureType;
   label: string;
 }> = [
-  { id: "NONE", label: "Tanpa TTD & Stempel" },
+  { id: "DEFAULT", label: "TTD Budi Santoso (Fiktif)" },
+  { id: "AHMAD", label: "TTD Rina Wijaya (Fiktif)" },
+  { id: "NONE", label: "Tanpa TTD (Stempel Saja)" },
 ];
 
 export interface PaymentMethodPreset {
@@ -92,9 +92,9 @@ export const CUSTOM_PAYMENT_METHOD_ID = "__custom__";
 export const PAYMENT_METHOD_PRESETS: PaymentMethodPreset[] = [
   ...COMPANY_INFO.banks.map((bank) => ({
     id: bank.id,
-    label: `Transfer ${bank.name} - ${bank.accountName}`,
+    label: `Transfer ${bank.name} - ${bank.accountNumber} ${bank.accountName}`,
     paymentMethod: `Transfer ${bank.name}`,
-    accountNumber: bank.accountNumber || null,
+    accountNumber: bank.accountNumber,
     accountName: bank.accountName,
     bankName: bank.name,
   })),
@@ -114,10 +114,10 @@ export function formatPaymentMethodDisplay(payment: {
   accountNumber?: string | null;
   accountName?: string | null;
 }): string {
-  if (!payment) return "Transfer BCA - A.N KonveksiHub";
-  const display = (payment.paymentMethod || "Transfer BCA").replace(/\s*-\s*$/, "").trim();
-  if (payment.accountName && !display.includes(payment.accountName)) {
-    return `${display} - ${payment.accountName}`;
+  if (!payment) return "Transfer BCA - 8800123456 A.N KonveksiHub Studio";
+  let display = (payment.paymentMethod || "Transfer BCA").replace(/\s*-\s*$/, "").trim();
+  if (payment.accountNumber && !display.includes(payment.accountNumber)) {
+    display += ` - ${payment.accountNumber}${payment.accountName ? ` ${payment.accountName}` : ""}`;
   }
   return display;
 }
