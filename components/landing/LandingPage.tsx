@@ -254,7 +254,7 @@ export default function LandingPage() {
           <AnimatedContent delay={80} scale={0.99}>
             <div className="bg-[#EFF6FF] text-[#0E0F0C] rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 border border-[#0066FF]/15">
             <div className="lg:col-span-6 space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-white text-[#0066FF] text-xs font-bold">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#0066FF]">
                 Pembayaran &amp; Kwitansi
               </span>
               <h3 className="text-2xl sm:text-3xl font-bold leading-tight text-[#0E0F0C]">
@@ -366,7 +366,7 @@ export default function LandingPage() {
 
           <div className="bg-white border border-[#E2E5E8] rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
             <div className="lg:col-span-6 space-y-4">
-              <span className="inline-block px-3.5 py-1 rounded-full bg-[#0066FF] text-white text-xs font-bold">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#0066FF]">
                 {WORKFLOW_TABS[activeStage].short}
               </span>
               <h3 className="text-2xl sm:text-3xl font-bold text-[#0E0F0C] leading-tight">
@@ -395,11 +395,11 @@ export default function LandingPage() {
 
       {/* SIMULASI INTERAKTIF */}
       <section id="simulasi" className="py-16 sm:py-24 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeContent>
-            <div className="text-center mb-10">
+            <div className="max-w-2xl mb-10">
               <h2
-                className="text-2xl sm:text-3xl font-black tracking-tight text-[#0E0F0C]"
+                className="text-2xl sm:text-4xl font-black tracking-tight text-[#0E0F0C]"
                 style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
               >
                 Simulasi pelunasan order otomatis
@@ -418,17 +418,21 @@ export default function LandingPage() {
 
       {/* TANYA JAWAB */}
       <section id="tanya-jawab" className="py-16 sm:py-24 bg-[#F5F6F7] border-t border-[#E2E5E8]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <h2
-              className="text-2xl sm:text-3xl font-black tracking-tight text-[#0E0F0C]"
-              style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
-            >
-              Pertanyaan yang sering diajukan
-            </h2>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4">
+              <h2
+                className="text-2xl sm:text-4xl font-black tracking-tight text-[#0E0F0C]"
+                style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+              >
+                Pertanyaan yang sering diajukan
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#454745]">
+                Ringkasan cara kerja pencatatan order, pembayaran bertahap, kwitansi, dan mode demo.
+              </p>
+            </div>
 
-          <div className="space-y-3">
+            <div className="lg:col-span-8 space-y-3">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
@@ -463,6 +467,7 @@ export default function LandingPage() {
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
       </section>
@@ -472,7 +477,7 @@ export default function LandingPage() {
         <AnimatedContent distance={28} scale={0.98}>
           <div className="max-w-7xl mx-auto rounded-3xl bg-[#EFF6FF] border border-[#0066FF]/15 text-[#0E0F0C] p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#0066FF] text-xs font-bold mb-3">
+            <span className="block text-xs font-bold uppercase tracking-wider text-[#0066FF] mb-2">
               KonveksiHub · Mode Demo
             </span>
             <h2
