@@ -4,20 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  CheckCircle,
-  Clock,
-  CreditCard,
-  DollarSign,
-  Package,
   Plus,
   Printer,
   RotateCcw,
   Trash2,
   X,
-  AlertCircle,
 } from "lucide-react";
 import { formatRupiah, formatDate } from "@/lib/utils";
-import { ORDER_STATUS_LABELS, STATUS_COLORS, UNIT_OPTIONS } from "@/lib/company-config";
+import { ORDER_STATUS_LABELS, UNIT_OPTIONS } from "@/lib/company-config";
 import { numberToWords } from "@/lib/number-to-words";
 import {
   DemoOrder,
@@ -25,6 +19,14 @@ import {
   saveDemoOrders,
   resetDemoOrders,
 } from "@/lib/demo-storage";
+
+const STATUS_BADGE: Record<DemoOrder["status"], string> = {
+  PENDING: "bg-[#F5F6F7] text-[#454745] border border-[#E2E5E8]",
+  PRODUCTION: "bg-[#EFF6FF] text-[#0066FF] border border-[#0066FF]/20",
+  READY: "bg-[#ECFDF5] text-[#0F766E] border border-[#0F766E]/20",
+  COMPLETED: "bg-[#F5F6F7] text-[#0E0F0C] border border-[#E2E5E8]",
+  CANCELLED: "bg-rose-50 text-rose-700 border border-rose-200",
+};
 
 export default function DemoDashboardPage() {
   const [orders, setOrders] = useState<DemoOrder[]>([]);
@@ -216,45 +218,55 @@ export default function DemoDashboardPage() {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-6 md:p-8"
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      className="min-h-screen bg-[#FAFAFB] text-[#0E0F0C]"
+      style={{ fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
     >
-      <div className="max-w-7xl mx-auto space-y-5">
-        {/* Portfolio Demo Banner */}
-        <div className="bg-slate-900 text-white px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-500 text-slate-900 font-bold text-xs">
-              MODE DEMO
-            </span>
-            <span className="text-neutral-200">
-              Data tersimpan sementara di <code className="text-blue-400">localStorage</code> dan otomatis hilang saat Anda keluar dari tab/browser.
-            </span>
-          </div>
+      {/* Quiet Top Demo Utility Bar */}
+      <div className="bg-white border-b border-[#E2E5E8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between gap-4 text-xs text-[#454745]">
+          <p className="truncate">
+            Mode Demo: Data disimpan sementara di <span className="font-semibold text-[#0E0F0C]">localStorage</span> dan hilang otomatis saat tab ditutup.
+          </p>
           <button
             type="button"
             onClick={handleResetDemo}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#0E0F0C] hover:text-[#0066FF] cursor-pointer shrink-0 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Data Demo</span>
+            <span>Reset</span>
           </button>
         </div>
+      </div>
 
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              KonveksiHub <span className="text-blue-600">v2.0</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Demo Interaktif Sistem POS &amp; Manajemen Pesanan Konveksi
-            </p>
+      {/* Main Workspace */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Clean Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo.png"
+              alt="Logo KonveksiHub"
+              width={28}
+              height={28}
+              className="w-7 h-7 object-contain rounded"
+            />
+            <div>
+              <h1
+                className="text-xl sm:text-2xl font-black tracking-tight text-[#0E0F0C]"
+                style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+              >
+                KonveksiHub
+              </h1>
+              <p className="text-xs sm:text-sm text-[#454745]">
+                Kelola pesanan, status produksi, dan pembayaran demo
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2 rounded-full border border-[#E2E5E8] bg-white text-[#0E0F0C] hover:bg-[#F5F6F7] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Beranda</span>
@@ -262,135 +274,126 @@ export default function DemoDashboardPage() {
             <button
               type="button"
               onClick={() => setIsAddOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
+              className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>Buat Pesanan Baru</span>
+              <span>Buat Pesanan</span>
             </button>
           </div>
         </div>
 
-        {/* Date Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: "ALL", label: "Semua Waktu" },
-            { id: "TODAY", label: "Hari Ini" },
-            { id: "7D", label: "7 Hari Terakhir" },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setDateRange(f.id as "ALL" | "TODAY" | "7D")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                dateRange === f.id
-                  ? "bg-slate-900 text-white"
-                  : "bg-white border border-slate-200 text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-          <div
+        {/* Unified 4-Column Metric Strip (No rainbow numbers, no floating icons) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-[#E2E5E8] rounded-2xl divide-y lg:divide-y-0 lg:divide-x divide-[#E2E5E8] overflow-hidden">
+          <button
+            type="button"
             onClick={() => setStatusFilter("ALL")}
-            className={`p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all ${
-              statusFilter === "ALL"
-                ? "bg-blue-50 border-blue-500"
-                : "bg-white border-slate-200 hover:border-slate-300"
+            className={`p-4 sm:p-5 text-left cursor-pointer transition-colors ${
+              statusFilter === "ALL" ? "bg-[#F5F6F7]" : "hover:bg-[#FAFAFB]"
             }`}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-slate-500">Total Pesanan</span>
-              <Package className="w-4 h-4 text-blue-600" />
+            <div className="text-xs font-medium text-[#454745]">Total Pesanan</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0E0F0C] mt-1">
+              {summary.total}
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{summary.total}</p>
-            <p className="text-xs text-slate-500 mt-1">Klik lihat semua</p>
-          </div>
+            <div className="text-xs text-[#454745] mt-1">Semua order masuk</div>
+          </button>
 
-          <div
+          <button
+            type="button"
             onClick={() => setStatusFilter("UNPAID")}
-            className={`p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all ${
-              statusFilter === "UNPAID"
-                ? "bg-amber-50 border-amber-400"
-                : "bg-white border-slate-200 hover:border-slate-300"
+            className={`p-4 sm:p-5 text-left cursor-pointer transition-colors ${
+              statusFilter === "UNPAID" ? "bg-[#EFF6FF]" : "hover:bg-[#FAFAFB]"
             }`}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-slate-500">Belum Lunas</span>
-              <AlertCircle className="w-4 h-4 text-amber-600" />
-            </div>
-            <p className="text-lg sm:text-2xl font-extrabold text-amber-700 truncate">
+            <div className="text-xs font-medium text-[#454745]">Belum Lunas</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0E0F0C] mt-1 truncate">
               {formatRupiah(summary.totalPending)}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">{summary.unpaidCount} pesanan aktif</p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-slate-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-slate-500">Sudah Terbayar</span>
-              <CheckCircle className="w-4 h-4 text-blue-600" />
             </div>
-            <p className="text-lg sm:text-2xl font-extrabold text-blue-600 truncate">
+            <div className="text-xs text-[#454745] mt-1">{summary.unpaidCount} pesanan aktif</div>
+          </button>
+
+          <div className="p-4 sm:p-5">
+            <div className="text-xs font-medium text-[#454745]">Sudah Terbayar</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0E0F0C] mt-1 truncate">
               {formatRupiah(summary.totalPaid)}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">Total uang masuk</p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-slate-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-slate-500">Total Omset</span>
-              <DollarSign className="w-4 h-4 text-slate-900" />
             </div>
-            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 truncate">
+            <div className="text-xs text-[#0F766E] font-medium mt-1">Uang masuk</div>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <div className="text-xs font-medium text-[#454745]">Total Omset</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-[#0E0F0C] mt-1 truncate">
               {formatRupiah(summary.totalRevenue)}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">Nilai keseluruhan order</p>
+            </div>
+            <div className="text-xs text-[#454745] mt-1">Nilai keseluruhan</div>
           </div>
         </div>
 
-        {/* Status Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          {["ALL", "PENDING", "PRODUCTION", "READY", "COMPLETED"].map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-                statusFilter === st
-                  ? "bg-blue-600 text-white"
-                  : "bg-white border border-slate-200 text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {st === "ALL" ? "Semua Status" : ORDER_STATUS_LABELS[st as keyof typeof ORDER_STATUS_LABELS]}
-            </button>
-          ))}
+        {/* Single Combined Toolbar: Status Tabs + Date Selector */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["ALL", "PENDING", "PRODUCTION", "READY", "COMPLETED"].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  statusFilter === st
+                    ? "bg-[#0E0F0C] text-white"
+                    : "bg-white border border-[#E2E5E8] text-[#454745] hover:text-[#0E0F0C]"
+                }`}
+              >
+                {st === "ALL"
+                  ? "Semua Status"
+                  : ORDER_STATUS_LABELS[st as keyof typeof ORDER_STATUS_LABELS]}
+              </button>
+            ))}
+          </div>
+
+          <div className="inline-flex items-center bg-white border border-[#E2E5E8] rounded-full p-1 self-start sm:self-auto">
+            {[
+              { id: "ALL", label: "Semua" },
+              { id: "TODAY", label: "Hari Ini" },
+              { id: "7D", label: "7 Hari" },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setDateRange(f.id as "ALL" | "TODAY" | "7D")}
+                className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  dateRange === f.id
+                    ? "bg-[#F5F6F7] text-[#0E0F0C]"
+                    : "text-[#454745] hover:text-[#0E0F0C]"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Orders Table */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        {/* Clean Orders Table */}
+        <div className="bg-white rounded-2xl border border-[#E2E5E8] overflow-hidden">
           {!loaded ? (
-            <div className="p-10 text-center text-sm text-slate-500">Memuat data demo...</div>
+            <div className="p-10 text-center text-sm text-[#454745]">Memuat data demo...</div>
           ) : filteredOrders.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              Belum ada pesanan pada filter ini. Klik &ldquo;Buat Pesanan Baru&rdquo; untuk mencoba.
+            <div className="p-10 text-center text-sm text-[#454745]">
+              Belum ada pesanan pada filter ini. Klik &ldquo;Buat Pesanan&rdquo; untuk mencoba.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
-                    <th className="py-3.5 px-4">Order</th>
-                    <th className="py-3.5 px-4">Pelanggan</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Total</th>
-                    <th className="py-3.5 px-4">Sisa Tagihan</th>
-                    <th className="py-3.5 px-4 text-right">Aksi</th>
+                  <tr className="bg-[#F5F6F7] border-b border-[#E2E5E8] text-xs font-semibold text-[#454745]">
+                    <th className="py-3.5 px-5">Order</th>
+                    <th className="py-3.5 px-5">Pelanggan</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    <th className="py-3.5 px-5">Total</th>
+                    <th className="py-3.5 px-5">Sisa Tagihan</th>
+                    <th className="py-3.5 px-5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-[#E2E5E8] text-sm">
                   {filteredOrders.map((order) => (
                     <tr
                       key={order.id}
@@ -398,45 +401,47 @@ export default function DemoDashboardPage() {
                         setSelectedOrderId(order.id);
                         setPayAmount(order.remainingAmount);
                       }}
-                      className="hover:bg-slate-50 cursor-pointer transition-colors"
+                      className="hover:bg-[#FAFAFB] cursor-pointer transition-colors"
                     >
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-900">{order.orderNumber}</div>
-                        <div className="text-xs text-slate-500">
+                      <td className="py-3.5 px-5">
+                        <div className="font-bold text-[#0E0F0C]">{order.orderNumber}</div>
+                        <div className="text-xs text-[#454745] mt-0.5">
                           {order.description} ({order.quantity} {order.unit})
                         </div>
                       </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-slate-900">{order.customer.name}</div>
-                        <div className="text-xs text-slate-500">{formatDate(new Date(order.orderDate))}</div>
+                      <td className="py-3.5 px-5">
+                        <div className="font-medium text-[#0E0F0C]">{order.customer.name}</div>
+                        <div className="text-xs text-[#454745] mt-0.5">
+                          {formatDate(new Date(order.orderDate))}
+                        </div>
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-5">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
-                            STATUS_COLORS[order.status]
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            STATUS_BADGE[order.status]
                           }`}
                         >
                           {ORDER_STATUS_LABELS[order.status]}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900">
+                      <td className="py-3.5 px-5 font-semibold text-[#0E0F0C]">
                         {formatRupiah(order.totalPrice)}
                       </td>
-                      <td className="py-3.5 px-4 font-bold">
+                      <td className="py-3.5 px-5 font-semibold">
                         {order.remainingAmount === 0 ? (
-                          <span className="text-blue-600">Lunas</span>
+                          <span className="text-[#0F766E]">Lunas</span>
                         ) : (
-                          <span className="text-amber-700">{formatRupiah(order.remainingAmount)}</span>
+                          <span className="text-[#0E0F0C]">{formatRupiah(order.remainingAmount)}</span>
                         )}
                       </td>
                       <td
-                        className="py-3.5 px-4 text-right space-x-1.5"
+                        className="py-3.5 px-5 text-right space-x-1"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onClick={() => setReceiptOrder(order)}
-                          className="p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer transition-colors"
+                          className="p-2 rounded-lg text-[#454745] hover:text-[#0066FF] hover:bg-[#EFF6FF] cursor-pointer transition-colors"
                           title="Lihat Kwitansi"
                         >
                           <Printer className="w-4 h-4" />
@@ -444,7 +449,7 @@ export default function DemoDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteOrder(order.id)}
-                          className="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer transition-colors"
+                          className="p-2 rounded-lg text-[#454745] hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
                           title="Hapus Pesanan"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -457,18 +462,18 @@ export default function DemoDashboardPage() {
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       {/* Modal: Buat Pesanan Baru */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
-              <h2 className="text-lg font-extrabold text-slate-900">Buat Pesanan Demo</h2>
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E5E8] max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8] mb-4">
+              <h2 className="text-lg font-bold text-[#0E0F0C]">Buat Pesanan Demo</h2>
               <button
                 type="button"
                 onClick={() => setIsAddOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -477,7 +482,7 @@ export default function DemoDashboardPage() {
             <form onSubmit={handleCreateOrder} className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">
                     Nama Pelanggan *
                   </label>
                   <input
@@ -485,24 +490,24 @@ export default function DemoDashboardPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Contoh: BEM Teknik"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">
                     No. WhatsApp
                   </label>
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="08xx-xxxx-xxxx"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-[#454745] mb-1">
                   Nama Produk / Pesanan *
                 </label>
                 <input
@@ -510,28 +515,28 @@ export default function DemoDashboardPage() {
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="Contoh: Kaos Sablon Cotton Combed 30s"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Jumlah</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">Jumlah</label>
                   <input
                     type="number"
                     min={1}
                     required
                     value={itemQty}
                     onChange={(e) => setItemQty(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Satuan</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">Satuan</label>
                   <select
                     value={itemUnit}
                     onChange={(e) => setItemUnit(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
                   >
                     {UNIT_OPTIONS.map((u) => (
                       <option key={u.value} value={u.value}>
@@ -541,45 +546,45 @@ export default function DemoDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Harga/Unit</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">Harga/Unit</label>
                   <input
                     type="number"
                     min={0}
                     required
                     value={itemPrice}
                     onChange={(e) => setItemPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Ongkir (Rp)</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">Ongkir (Rp)</label>
                   <input
                     type="number"
                     min={0}
                     value={shippingFee}
                     onChange={(e) => setShippingFee(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">DP Awal (Rp)</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">DP Awal (Rp)</label>
                   <input
                     type="number"
                     min={0}
                     value={initialDp}
                     onChange={(e) => setInitialDp(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-[#FAFAFB] focus:bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Metode</label>
+                  <label className="block text-xs font-semibold text-[#454745] mb-1">Metode</label>
                   <select
                     value={dpMethod}
                     onChange={(e) => setDpMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
                   >
                     <option value="Transfer Bank">Transfer Bank</option>
                     <option value="QRIS">QRIS</option>
@@ -588,9 +593,9 @@ export default function DemoDashboardPage() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
-                <span className="text-xs font-semibold text-slate-500">Total Tagihan</span>
-                <span className="text-base font-extrabold text-slate-900">
+              <div className="p-3.5 rounded-xl bg-[#F5F6F7] flex justify-between items-center">
+                <span className="text-xs font-semibold text-[#454745]">Total Tagihan</span>
+                <span className="text-base font-extrabold text-[#0E0F0C]">
                   {formatRupiah(itemQty * itemPrice + (shippingFee || 0))}
                 </span>
               </div>
@@ -599,15 +604,15 @@ export default function DemoDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-[#E2E5E8] font-semibold cursor-pointer hover:bg-[#F5F6F7]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold cursor-pointer"
                 >
-                  Simpan ke Demo
+                  Simpan Pesanan
                 </button>
               </div>
             </form>
@@ -617,21 +622,21 @@ export default function DemoDashboardPage() {
 
       {/* Modal: Detail Order & Tambah Pembayaran */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 border border-[#E2E5E8] max-h-[90vh] overflow-y-auto space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8]">
               <div>
-                <h2 className="text-lg font-extrabold text-slate-900">
+                <h2 className="text-lg font-bold text-[#0E0F0C]">
                   {selectedOrder.orderNumber}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  {selectedOrder.customer.name} Â· {selectedOrder.customer.phone}
+                <p className="text-xs text-[#454745]">
+                  {selectedOrder.customer.name} · {selectedOrder.customer.phone}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedOrderId(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -639,20 +644,20 @@ export default function DemoDashboardPage() {
 
             {/* Status Switcher */}
             <div>
-              <div className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" /> Status Produksi
+              <div className="text-xs font-semibold text-[#454745] mb-2">
+                Status Produksi
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {(["PENDING", "PRODUCTION", "READY", "COMPLETED", "CANCELLED"] as const).map(
                   (st) => (
                     <button
                       key={st}
                       type="button"
                       onClick={() => handleStatusChange(selectedOrder.id, st)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         selectedOrder.status === st
-                          ? "bg-slate-900 text-white"
-                          : "bg-slate-100 text-slate-500 hover:text-slate-900"
+                          ? "bg-[#0E0F0C] text-white"
+                          : "bg-[#F5F6F7] text-[#454745] hover:text-[#0E0F0C]"
                       }`}
                     >
                       {ORDER_STATUS_LABELS[st]}
@@ -664,17 +669,21 @@ export default function DemoDashboardPage() {
 
             {/* Payment Summary */}
             <div className="grid grid-cols-3 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs text-slate-500">Total</div>
-                <div className="font-bold text-slate-900">{formatRupiah(selectedOrder.totalPrice)}</div>
+              <div className="p-3 rounded-xl bg-[#F5F6F7]">
+                <div className="text-xs text-[#454745]">Total</div>
+                <div className="font-bold text-[#0E0F0C] mt-0.5">
+                  {formatRupiah(selectedOrder.totalPrice)}
+                </div>
               </div>
-              <div className="p-3 rounded-xl bg-blue-50 border border-blue-500/30">
-                <div className="text-xs text-blue-700">Terbayar</div>
-                <div className="font-bold text-blue-600">{formatRupiah(selectedOrder.paidAmount)}</div>
+              <div className="p-3 rounded-xl bg-[#F5F6F7]">
+                <div className="text-xs text-[#454745]">Terbayar</div>
+                <div className="font-bold text-[#0F766E] mt-0.5">
+                  {formatRupiah(selectedOrder.paidAmount)}
+                </div>
               </div>
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                <div className="text-xs text-amber-800">Sisa</div>
-                <div className="font-bold text-amber-800">
+              <div className="p-3 rounded-xl bg-[#F5F6F7]">
+                <div className="text-xs text-[#454745]">Sisa</div>
+                <div className="font-bold text-[#0E0F0C] mt-0.5">
                   {formatRupiah(selectedOrder.remainingAmount)}
                 </div>
               </div>
@@ -684,10 +693,10 @@ export default function DemoDashboardPage() {
             {selectedOrder.remainingAmount > 0 && (
               <form
                 onSubmit={handleAddPayment}
-                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+                className="p-4 rounded-xl bg-[#F5F6F7] space-y-3"
               >
-                <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                  <CreditCard className="w-4 h-4 text-blue-600" /> Catat Cicilan / Pelunasan
+                <div className="text-xs font-bold text-[#0E0F0C]">
+                  Catat Cicilan / Pelunasan
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
                   <input
@@ -698,12 +707,12 @@ export default function DemoDashboardPage() {
                     value={payAmount || ""}
                     onChange={(e) => setPayAmount(Number(e.target.value))}
                     placeholder="Nominal"
-                    className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
                   />
                   <select
                     value={payType}
                     onChange={(e) => setPayType(e.target.value as "DP" | "CICILAN" | "PELUNASAN")}
-                    className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
                   >
                     <option value="CICILAN">Cicilan</option>
                     <option value="PELUNASAN">Pelunasan</option>
@@ -712,7 +721,7 @@ export default function DemoDashboardPage() {
                   <select
                     value={payMethod}
                     onChange={(e) => setPayMethod(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                    className="px-3 py-2 rounded-xl border border-[#E2E5E8] bg-white focus:outline-none focus:border-[#0066FF]"
                   >
                     <option value="Transfer Bank">Transfer Bank</option>
                     <option value="QRIS">QRIS</option>
@@ -721,21 +730,21 @@ export default function DemoDashboardPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
                 >
                   Simpan Pembayaran
                 </button>
               </form>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E5E8]">
               <button
                 type="button"
                 onClick={() => {
                   setReceiptOrder(selectedOrder);
                   setSelectedOrderId(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#0E0F0C] hover:bg-black text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Printer className="w-4 h-4" />
                 <span>Buka Kwitansi &amp; Terbilang</span>
@@ -747,17 +756,17 @@ export default function DemoDashboardPage() {
 
       {/* Modal: Kwitansi Demo (Tanpa TTD, Stempel, & No Rekening) */}
       {receiptOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#E2E5E8] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E5E8]">
               <div>
-                <div className="text-xs font-semibold text-blue-600">KWITANSI DEMO</div>
-                <h3 className="text-lg font-extrabold text-slate-900">KonveksiHub v2.0</h3>
+                <div className="text-xs font-semibold text-[#0066FF]">KWITANSI DEMO</div>
+                <h3 className="text-lg font-bold text-[#0E0F0C]">KonveksiHub</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setReceiptOrder(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#454745] hover:bg-[#F5F6F7] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -765,28 +774,28 @@ export default function DemoDashboardPage() {
 
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-500">No. Order</span>
-                <span className="font-bold">{receiptOrder.orderNumber}</span>
+                <span className="text-[#454745]">No. Order</span>
+                <span className="font-bold text-[#0E0F0C]">{receiptOrder.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Pelanggan</span>
-                <span className="font-semibold">{receiptOrder.customer.name}</span>
+                <span className="text-[#454745]">Pelanggan</span>
+                <span className="font-semibold text-[#0E0F0C]">{receiptOrder.customer.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Pesanan</span>
-                <span className="font-semibold">
+                <span className="text-[#454745]">Pesanan</span>
+                <span className="font-semibold text-[#0E0F0C]">
                   {receiptOrder.description} ({receiptOrder.quantity} {receiptOrder.unit})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Sudah Dibayar</span>
-                <span className="font-extrabold text-blue-600">
+                <span className="text-[#454745]">Sudah Dibayar</span>
+                <span className="font-bold text-[#0F766E]">
                   {formatRupiah(receiptOrder.paidAmount)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Sisa Tagihan</span>
-                <span className="font-bold">
+                <span className="text-[#454745]">Sisa Tagihan</span>
+                <span className="font-bold text-[#0E0F0C]">
                   {receiptOrder.remainingAmount === 0
                     ? "Rp 0 (LUNAS)"
                     : formatRupiah(receiptOrder.remainingAmount)}
@@ -794,9 +803,9 @@ export default function DemoDashboardPage() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-xs text-slate-500">Terbilang Otomatis:</div>
-              <div className="text-sm font-bold text-slate-900 mt-1">
+            <div className="p-3.5 rounded-xl bg-[#F5F6F7]">
+              <div className="text-xs text-[#454745]">Terbilang Otomatis:</div>
+              <div className="text-sm font-bold text-[#0E0F0C] mt-1">
                 {receiptOrder.paidAmount > 0
                   ? `${numberToWords(receiptOrder.paidAmount)} Rupiah`
                   : "Nol Rupiah"}
@@ -807,7 +816,7 @@ export default function DemoDashboardPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Kwitansi</span>
@@ -819,4 +828,3 @@ export default function DemoDashboardPage() {
     </div>
   );
 }
-

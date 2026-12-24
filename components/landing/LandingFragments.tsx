@@ -361,7 +361,7 @@ export function InteractiveOrderSimulation() {
             </span>
           </div>
           <h4 className="text-lg font-bold text-[#0E0F0C] mt-1.5">
-            Kaos Polo Panitia — 120 pcs
+            Kaos Polo Panitia - 120 pcs
           </h4>
           <p className="text-sm text-[#454745] mt-0.5">
             {completed

@@ -250,29 +250,29 @@ export default function LandingPage() {
             </AnimatedContent>
           </div>
 
-          {/* Flat Deep Navy Band (#0B1F44) — No Gradient */}
+          {/* Clean Soft Ice-Blue Band (#EFF6FF), Bright & Harmonious */}
           <AnimatedContent delay={80} scale={0.99}>
-            <div className="bg-[#0B1F44] text-white rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+            <div className="bg-[#EFF6FF] text-[#0E0F0C] rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 border border-[#0066FF]/15">
             <div className="lg:col-span-6 space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-[#93C5FD] text-xs font-bold">
+              <span className="inline-block px-3 py-1 rounded-full bg-white text-[#0066FF] text-xs font-bold">
                 Pembayaran &amp; Kwitansi
               </span>
-              <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+              <h3 className="text-2xl sm:text-3xl font-bold leading-tight text-[#0E0F0C]">
                 Pembayaran bertahap dengan kwitansi terbilang otomatis
               </h3>
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#454745] leading-relaxed">
                 Catat DP awal, cicilan, dan pelunasan lewat Transfer Bank, QRIS, atau Tunai. Setiap pembayaran langsung menghasilkan kwitansi siap cetak lengkap dengan kalimat terbilang rupiah dan ekspor PNG.
               </p>
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white/10">
-                <SolarCard className="w-6 h-6 text-[#93C5FD] mb-3" />
-                <div className="text-xs text-white/75">Sisa Tagihan Otomatis</div>
-                <div className="text-xl font-extrabold mt-1">Rp 1.500.000</div>
-                <div className="text-xs text-[#93C5FD] mt-1">Dari DP Rp 3.000.000</div>
+              <div className="p-5 rounded-2xl bg-white border border-[#E2E5E8]">
+                <SolarCard className="w-6 h-6 text-[#0066FF] mb-3" />
+                <div className="text-xs text-[#454745]">Sisa Tagihan Otomatis</div>
+                <div className="text-xl font-extrabold text-[#0E0F0C] mt-1">Rp 1.500.000</div>
+                <div className="text-xs font-semibold text-[#0066FF] mt-1">Dari DP Rp 3.000.000</div>
               </div>
-              <div className="p-5 rounded-2xl bg-white text-[#0E0F0C]">
+              <div className="p-5 rounded-2xl bg-white border border-[#E2E5E8] text-[#0E0F0C]">
                 <SolarDocumentText className="w-6 h-6 text-[#0066FF] mb-3" />
                 <div className="text-xs text-[#454745]">Terbilang Otomatis</div>
                 <div className="text-sm font-extrabold mt-1 leading-snug">
@@ -318,9 +318,9 @@ export default function LandingPage() {
                     <CountUp to={9.3} prefix="Rp " suffix=" Jt" />
                   </div>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#0B1F44] text-white">
-                  <div className="text-[11px] text-white/75">Hari Ini</div>
-                  <div className="text-sm sm:text-base font-extrabold text-[#93C5FD] mt-1">
+                <div className="p-3.5 rounded-2xl bg-[#EFF6FF] border border-[#0066FF]/15">
+                  <div className="text-[11px] text-[#0066FF] font-semibold">Hari Ini</div>
+                  <div className="text-sm sm:text-base font-extrabold text-[#0066FF] mt-1">
                     <CountUp to={4.2} prefix="Rp " suffix=" Jt" />
                   </div>
                 </div>
@@ -438,21 +438,28 @@ export default function LandingPage() {
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[#0E0F0C] cursor-pointer hover:bg-[#F5F6F7] transition-colors"
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[#0E0F0C] cursor-pointer hover:bg-[#F5F6F7] transition-colors duration-200"
                   >
                     <span className="text-sm sm:text-base">{item.q}</span>
                     <SolarAltArrowDown
-                      className={`w-5 h-5 text-[#454745] shrink-0 transition-transform duration-200 ${
+                      className={`w-5 h-5 text-[#454745] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-sm sm:text-base text-[#454745] leading-relaxed">
-                      {item.a}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-5 pb-4 text-sm sm:text-base text-[#454745] leading-relaxed">
+                        {item.a}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -460,21 +467,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA BANNER (Flat #0B1F44, Zero Gradient) */}
+      {/* CTA BANNER (Bright & Clean #EFF6FF, Zero Dark Navy) */}
       <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white">
         <AnimatedContent distance={28} scale={0.98}>
-          <div className="max-w-7xl mx-auto rounded-3xl bg-[#0B1F44] text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div className="max-w-7xl mx-auto rounded-3xl bg-[#EFF6FF] border border-[#0066FF]/15 text-[#0E0F0C] p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 text-[#93C5FD] text-xs font-bold mb-3">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-white text-[#0066FF] text-xs font-bold mb-3">
               KonveksiHub · Mode Demo
             </span>
             <h2
-              className="text-2xl sm:text-4xl font-black tracking-tight leading-tight"
+              className="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-[#0E0F0C]"
               style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
             >
               Coba langsung alur POS KonveksiHub di browser
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-white/85">
+            <p className="mt-3 text-sm sm:text-base text-[#454745]">
               Input order baru, ubah status produksi, catat cicilan DP, dan cetak kwitansi. Seluruh data demo hanya disimpan di localStorage dan otomatis terhapus saat Anda keluar.
             </p>
           </div>

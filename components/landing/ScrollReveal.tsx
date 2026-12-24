@@ -20,13 +20,13 @@ interface AnimatedContentProps {
  */
 export function AnimatedContent({
   children,
-  distance = 28,
+  distance = 22,
   direction = "vertical",
   reverse = false,
-  duration = 650,
+  duration = 420,
   delay = 0,
   scale = 1,
-  threshold = 0.12,
+  threshold = 0.08,
   className = "",
 }: AnimatedContentProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -37,8 +37,8 @@ export function AnimatedContent({
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
 
     const observer = new IntersectionObserver(
@@ -93,9 +93,9 @@ interface FadeContentProps {
 export function FadeContent({
   children,
   blur = true,
-  duration = 700,
+  duration = 440,
   delay = 0,
-  threshold = 0.12,
+  threshold = 0.08,
   className = "",
 }: FadeContentProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -106,8 +106,8 @@ export function FadeContent({
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
 
     const observer = new IntersectionObserver(
@@ -151,7 +151,7 @@ interface BlurTextProps {
  * ReactBits-inspired BlurText:
  * Animates each word from blurred + offset to sharp on scroll/mount.
  */
-export function BlurText({ text, delay = 55, className = "" }: BlurTextProps) {
+export function BlurText({ text, delay = 35, className = "" }: BlurTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -160,8 +160,8 @@ export function BlurText({ text, delay = 55, className = "" }: BlurTextProps) {
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
 
     const observer = new IntersectionObserver(
@@ -190,7 +190,7 @@ export function BlurText({ text, delay = 55, className = "" }: BlurTextProps) {
             opacity: visible ? 1 : 0,
             filter: visible ? "blur(0px)" : "blur(10px)",
             transform: visible ? "translate3d(0, 0, 0)" : "translate3d(0, 14px, 0)",
-            transition: `opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms, filter 600ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms, transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms`,
+            transition: `opacity 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms, filter 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms, transform 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * delay}ms`,
             marginRight: idx < words.length - 1 ? "0.26em" : undefined,
           }}
         >
@@ -216,7 +216,7 @@ interface CountUpProps {
 export function CountUp({
   to,
   decimals = 1,
-  duration = 1100,
+  duration = 850,
   prefix = "",
   suffix = "",
 }: CountUpProps) {
@@ -229,8 +229,8 @@ export function CountUp({
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(to);
-      return;
+      const raf = requestAnimationFrame(() => setValue(to));
+      return () => cancelAnimationFrame(raf);
     }
 
     const observer = new IntersectionObserver(
