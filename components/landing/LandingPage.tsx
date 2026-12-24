@@ -3,15 +3,26 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  ChevronDown,
-  FileText,
-} from "lucide-react";
+  SolarAltArrowDown,
+  SolarArrowRight,
+  SolarBox,
+  SolarCard,
+  SolarDocumentText,
+  SolarGraphUp,
+  SolarPrinter,
+} from "./SolarIcons";
 import {
-  HeroPosMockup,
+  HeroOrderCalculator,
   StageFragment,
   InteractiveOrderSimulation,
 } from "./LandingFragments";
+import WiseNavbar from "./WiseNavbar";
+import {
+  AnimatedContent,
+  BlurText,
+  CountUp,
+  FadeContent,
+} from "./ScrollReveal";
 
 const WORKFLOW_TABS = [
   {
@@ -64,316 +75,288 @@ export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-[#F7FCF9] text-[#0C0C0C] selection:bg-[#229339] selection:text-white">
-      {/* Navbar (ClaPos style: logo left, centered links with active indicator, outlined CTA right) */}
-      <header className="sticky top-0 z-40 bg-[#F7FCF9]/95 backdrop-blur-sm border-b border-emerald-900/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
-            <img
-              src="/logo.png"
-              alt="Logo KonveksiHub"
-              width={28}
-              height={28}
-              className="w-7 h-7 object-contain rounded-md"
-            />
-            <span className="font-bold text-lg tracking-tight text-[#0C0C0C]">
-              KonveksiHub
-            </span>
-          </Link>
+    <div
+      className="min-h-screen bg-white text-[#0E0F0C] selection:bg-[#8BD3E6] selection:text-[#0E0F0C]"
+      style={{ fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
+    >
+      {/* WISE-STYLE NAVBAR WITH SMOOTH HOVER MEGA-DROPDOWN */}
+      <WiseNavbar />
 
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5F5F5F]"
-          >
-            <a
-              href="#"
-              className="relative text-[#0C0C0C] font-semibold py-1"
-            >
-              <span>Beranda</span>
-              <span
-                aria-hidden="true"
-                className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-5 h-[3px] rounded-full bg-[#229339]"
-              />
-            </a>
-            <a href="#fitur" className="hover:text-[#0C0C0C] transition-colors">
-              Fitur
-            </a>
-            <a href="#alur-kerja" className="hover:text-[#0C0C0C] transition-colors">
-              Alur Kerja
-            </a>
-            <a href="#tanya-jawab" className="hover:text-[#0C0C0C] transition-colors">
-              Tanya Jawab
-            </a>
-          </nav>
-
-          <div className="flex items-center shrink-0">
-            <Link
-              href="/demo"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-white hover:bg-[#AEE5BA]/20 text-[#0C0C0C] border border-emerald-900/15 text-sm font-semibold transition-colors"
-            >
-              Coba Demo
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* HERO: Centered ClaPos Header + Interactive POS Preview */}
-      <section className="pt-14 pb-16 sm:pt-20 sm:pb-24">
+      {/* WISE-STYLE HERO: Pure White Ground, Massive Mona Sans Uppercase Headline */}
+      <section className="pt-10 pb-20 sm:pt-16 sm:pb-24 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Pill announcement badge */}
-          <div className="inline-flex items-center gap-2.5 p-1 pr-4 rounded-full bg-white border border-emerald-900/10 mb-7">
-            <span className="px-3 py-1 rounded-full bg-[#229339] text-white text-xs font-semibold">
-              v2.0
-            </span>
-            <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">
-              POS &amp; Manajemen Order Konveksi
-            </span>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:text-sm font-medium text-[#454745] mb-5">
+            <span>KonveksiHub</span>
+            <span aria-hidden="true">·</span>
+            <span>Multi-Item &amp; Ongkir</span>
+            <span aria-hidden="true">·</span>
+            <span>DP &amp; Kwitansi PNG</span>
           </div>
 
-          {/* Centered 2-line Headline with green accent */}
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#0C0C0C] leading-[1.12]">
-            Kelola Order{" "}
-            <span className="text-[#229339]">Konveksi</span>
+          <h1
+            className="text-4xl sm:text-6xl lg:text-[80px] font-black uppercase tracking-[-0.03em] text-[#0E0F0C] leading-[0.95]"
+            style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+          >
+            <BlurText text="KELOLA ORDER" delay={55} />
             <br />
-            Dalam Satu Sistem
+            <BlurText text="KONVEKSI TANPA" delay={55} />
+            <br />
+            <BlurText text="TAGIHAN TERLEWAT" delay={55} />
           </h1>
 
-          {/* Centered Subtitle */}
-          <p className="mt-5 text-base sm:text-lg text-[#5F5F5F] leading-relaxed max-w-2xl mx-auto">
-            Catat pesanan custom multi-item, pantau 4 tahap produksi, kelola cicilan DP, hingga cetak kwitansi otomatis tanpa selisih.
-          </p>
+          <FadeContent delay={180} blur={false}>
+            <p className="mt-6 text-base sm:text-lg text-[#454745] leading-relaxed max-w-xl mx-auto">
+              Catat pesanan custom multi-item, pantau 4 tahap produksi, kelola cicilan DP, dan cetak kwitansi terbilang otomatis dalam satu sistem.
+            </p>
+          </FadeContent>
 
-          {/* Centered Dual CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-sm sm:text-base font-semibold transition-colors"
-            >
-              <span>Coba Demo</span>
-            </Link>
-            <a
-              href="#fitur"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-[#AEE5BA]/20 text-[#0C0C0C] border border-emerald-900/15 text-sm sm:text-base font-semibold transition-colors"
-            >
-              <span>Lihat Fitur</span>
-            </a>
-          </div>
+          <FadeContent delay={260} blur={false}>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/demo"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm sm:text-base font-bold transition-colors"
+              >
+                <span>Coba Demo Gratis</span>
+                <SolarArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="#fitur"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#F5F6F7] text-[#0E0F0C] border border-[#E2E5E8] text-sm sm:text-base font-semibold transition-colors"
+              >
+                <span>Lihat Fitur</span>
+              </a>
+            </div>
+          </FadeContent>
 
-          {/* Centered Interactive POS Mockup below Hero */}
-          <div className="mt-14 max-w-3xl mx-auto text-left">
-            <HeroPosMockup />
-          </div>
+          <AnimatedContent distance={32} delay={320} scale={0.98}>
+            <div id="kalkulator" className="mt-14 max-w-lg mx-auto text-left scroll-mt-24">
+              <HeroOrderCalculator />
+            </div>
+          </AnimatedContent>
         </div>
       </section>
 
-      {/* FITUR UTAMA: Flat, asymmetric hierarchy without nested boxes or icon squares */}
-      <section id="fitur" className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0C0C0C]">
-              Dibangun untuk alur kerja konveksi custom
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-[#5F5F5F]">
-              Mulai dari input spesifikasi barang, pemantauan produksi, hingga kwitansi siap cetak.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
-            {/* Feature 1: Multi-item & Ongkir (Span 4) */}
-            <div className="md:col-span-4 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
+      {/* CLEAN 3-COLUMN PILLARS STRIP */}
+      <section className="py-12 bg-[#F5F6F7] border-y border-[#E2E5E8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <AnimatedContent delay={0} distance={20}>
+            <div className="flex items-start gap-3.5">
+              <SolarBox className="w-6 h-6 text-[#0066FF] shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
-                  Manajemen Order
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#0C0C0C] mt-1.5">
-                  Pesanan Multi-Item &amp; Ongkos Kirim
-                </h3>
-                <p className="mt-2 text-sm sm:text-base text-[#5F5F5F] max-w-xl">
-                  Satu nomor order dapat menampung banyak item (lanyard, kaos, seragam) dengan satuan pcs, lusin, kodi, meter, atau roll, ditambah rincian ongkos kirim.
+                <h2 className="font-bold text-[#0E0F0C]">Multi-Item &amp; Ongkos Kirim</h2>
+                <p className="text-sm text-[#454745] mt-1">
+                  Satukan berbagai produk, satuan fleksibel, dan rincian ongkir dalam satu nomor order.
                 </p>
-              </div>
-
-              <div
-                data-ui="true"
-                className="mt-6 pt-4 border-t border-emerald-900/10 space-y-2 text-xs sm:text-sm"
-              >
-                <div className="flex justify-between font-medium text-[#0C0C0C]">
-                  <span>1. Lanyard Printing 2cm (250 pcs)</span>
-                  <span className="font-bold">Rp 2.125.000</span>
-                </div>
-                <div className="flex justify-between font-medium text-[#0C0C0C]">
-                  <span>2. ID Card Holder Kulit (250 pcs)</span>
-                  <span className="font-bold">Rp 1.250.000</span>
-                </div>
-                <div className="flex justify-between text-[#5F5F5F] pt-1">
-                  <span>Ongkos Kirim (Cargo)</span>
-                  <span className="font-semibold text-[#0C0C0C]">Rp 45.000</span>
-                </div>
               </div>
             </div>
-
-            {/* Feature 2: 4 Tahap Produksi (Span 2 - Dark Charcoal #0C0C0C) */}
-            <div className="md:col-span-2 bg-[#0C0C0C] text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          </AnimatedContent>
+          <AnimatedContent delay={100} distance={20}>
+            <div className="flex items-start gap-3.5">
+              <SolarCard className="w-6 h-6 text-[#0066FF] shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#AEE5BA]">
-                  Tracking Produksi
-                </span>
-                <h3 className="text-xl font-bold mt-1.5">4 Tahap Produksi</h3>
-                <p className="mt-2 text-sm text-neutral-300">
-                  Pantau status pengerjaan secara real-time tanpa bolak-balik cek ke gudang.
+                <h2 className="font-bold text-[#0E0F0C]">DP &amp; Cicilan Bertahap</h2>
+                <p className="text-sm text-[#454745] mt-1">
+                  Setiap pembayaran langsung memotong sisa tagihan dan memperbarui status lunas otomatis.
                 </p>
-              </div>
-
-              <div className="mt-6 space-y-2">
-                {[
-                  { name: "PENDING", color: "bg-[#A97D4A]/25 text-[#e6c299]" },
-                  { name: "PRODUCTION", color: "bg-[#AEE5BA]/20 text-[#AEE5BA]" },
-                  { name: "READY", color: "bg-[#229339]/40 text-[#AEE5BA]" },
-                  { name: "COMPLETED", color: "bg-white/15 text-neutral-200" },
-                ].map((st) => (
-                  <div
-                    key={st.name}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold tracking-wide flex items-center justify-between ${st.color}`}
-                  >
-                    <span>{st.name}</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                  </div>
-                ))}
               </div>
             </div>
-
-            {/* Feature 3: Pembayaran Bertahap (Span 3) */}
-            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
+          </AnimatedContent>
+          <AnimatedContent delay={200} distance={20}>
+            <div className="flex items-start gap-3.5">
+              <SolarPrinter className="w-6 h-6 text-[#0066FF] shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
-                  Pembayaran
-                </span>
-                <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
-                  DP, Cicilan &amp; Sisa Tagihan Otomatis
-                </h3>
-                <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
-                  Catat DP awal, cicilan, dan pelunasan via Transfer Bank, QRIS, atau Tunai. Sisa piutang terhitung otomatis setiap kali pembayaran masuk.
+                <h2 className="font-bold text-[#0E0F0C]">Kwitansi Terbilang &amp; PNG</h2>
+                <p className="text-sm text-[#454745] mt-1">
+                  Halaman cetak siap print dengan kalimat terbilang rupiah otomatis dan ekspor gambar.
                 </p>
               </div>
+            </div>
+          </AnimatedContent>
+        </div>
+      </section>
 
-              <div
-                data-ui="true"
-                className="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-4"
+      {/* FITUR UTAMA (Clean Flat White Canvas, Zero Gradients) */}
+      <section id="fitur" className="py-16 sm:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <FadeContent>
+            <div className="max-w-2xl mb-10">
+              <h2
+                className="text-2xl sm:text-4xl font-black tracking-tight text-[#0E0F0C]"
+                style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
               >
+                <BlurText text="Semua fitur operasional konveksi dalam satu alur" delay={40} />
+              </h2>
+              <p className="mt-3 text-base sm:text-lg text-[#454745]">
+                Mulai dari input spesifikasi barang, pemantauan produksi, hingga laporan omset harian.
+              </p>
+            </div>
+          </FadeContent>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <AnimatedContent delay={0} className="lg:col-span-7">
+              <div className="bg-[#F5F6F7] rounded-3xl p-6 sm:p-8 h-full flex flex-col justify-between">
                 <div>
-                  <div className="text-xs text-[#5F5F5F]">Terbayar</div>
-                  <div className="text-lg font-extrabold text-[#229339]">Rp 3.000.000</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs text-[#5F5F5F]">Sisa Tagihan</div>
-                  <div className="text-lg font-extrabold text-[#A97D4A]">Rp 1.500.000</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Feature 4: Kwitansi Cetak & PNG (Span 3) */}
-            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
-                  Dokumen &amp; Cetak
-                </span>
-                <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
-                  Kwitansi Cetak, Terbilang &amp; Ekspor PNG
-                </h3>
-                <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
-                  Kwitansi otomatis dengan generator kalimat terbilang rupiah, siap print maupun ekspor gambar PNG untuk dikirim langsung ke pelanggan.
-                </p>
-              </div>
-
-              <div
-                data-ui="true"
-                className="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#229339] shrink-0" />
-                  <span className="text-xs sm:text-sm font-semibold text-[#0C0C0C]">
-                    &ldquo;Tiga Juta Rupiah&rdquo;
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0066FF]">
+                    Pesanan &amp; Pelanggan
                   </span>
-                </div>
-                <span className="px-3 py-1 rounded-lg bg-[#229339] text-white text-xs font-semibold">
-                  Simpan PNG
-                </span>
-              </div>
-            </div>
-
-            {/* Feature 5: Analitik, Customer CRM, Filter & Dark Mode (Span 6) */}
-            <div className="md:col-span-6 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
-                <div className="lg:col-span-6">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
-                    Ringkasan &amp; Utilitas
-                  </span>
-                  <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
-                    Analitik Omset, Data Pelanggan, Filter Tanggal &amp; Dark Mode
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#0E0F0C] mt-1.5">
+                    Catat Multi-Item, Ongkir, dan Riwayat Pelanggan
                   </h3>
-                  <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
-                    Pantau total omset, total terbayar, sisa piutang, dan grafik tren keuangan. Lengkap dengan manajemen pelanggan (CRUD), filter periode tanggal, serta mode gelap &amp; terang.
+                  <p className="mt-2 text-sm sm:text-base text-[#454745] max-w-xl">
+                    Kelola database pelanggan (CRUD) yang terhubung langsung ke setiap pesanan custom dengan banyak item, satuan pcs/lusin/kodi/meter/roll, dan ongkos kirim.
                   </p>
                 </div>
+                <div className="mt-6 pt-4 border-t border-[#E2E5E8] space-y-2 text-xs sm:text-sm">
+                  <div className="flex justify-between font-semibold text-[#0E0F0C]">
+                    <span>1. Lanyard Printing 2cm (250 pcs)</span>
+                    <span>Rp 2.125.000</span>
+                  </div>
+                  <div className="flex justify-between font-semibold text-[#0E0F0C]">
+                    <span>2. ID Card Holder Kulit (250 pcs)</span>
+                    <span>Rp 1.250.000</span>
+                  </div>
+                  <div className="flex justify-between text-[#454745] pt-1">
+                    <span>Ongkos Kirim (Cargo)</span>
+                    <span className="font-bold text-[#0E0F0C]">Rp 45.000</span>
+                  </div>
+                </div>
+              </div>
+            </AnimatedContent>
 
-                <div
-                  className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3"
-                  data-ui="true"
-                >
-                  <div className="p-3.5 rounded-2xl bg-[#F7FCF9]">
-                    <div className="text-[11px] text-[#5F5F5F]">Total Omset</div>
-                    <div className="text-sm sm:text-base font-extrabold text-[#0C0C0C] mt-1">
-                      Rp 48,5 Jt
+            <AnimatedContent delay={120} className="lg:col-span-5">
+              <div className="bg-[#0066FF] text-white rounded-3xl p-6 sm:p-8 h-full flex flex-col justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-white/80">
+                    Tracking Produksi
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-bold mt-1.5">
+                    4 Tahap Produksi Real-Time
+                  </h3>
+                  <p className="mt-2 text-sm text-white/85">
+                    Pantau status pengerjaan dari antrean hingga siap diambil tanpa tanya ke bagian produksi.
+                  </p>
+                </div>
+                <div className="mt-6 grid grid-cols-2 gap-2.5">
+                  {["PENDING", "PRODUCTION", "READY", "COMPLETED"].map((st) => (
+                    <div
+                      key={st}
+                      className="px-3.5 py-2.5 rounded-xl bg-white text-[#0E0F0C] text-xs font-extrabold tracking-wide text-center"
+                    >
+                      {st}
                     </div>
+                  ))}
+                </div>
+              </div>
+            </AnimatedContent>
+          </div>
+
+          {/* Flat Deep Navy Band (#0B1F44) — No Gradient */}
+          <AnimatedContent delay={80} scale={0.99}>
+            <div className="bg-[#0B1F44] text-white rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+            <div className="lg:col-span-6 space-y-3">
+              <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-[#93C5FD] text-xs font-bold">
+                Pembayaran &amp; Kwitansi
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                Pembayaran bertahap dengan kwitansi terbilang otomatis
+              </h3>
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                Catat DP awal, cicilan, dan pelunasan lewat Transfer Bank, QRIS, atau Tunai. Setiap pembayaran langsung menghasilkan kwitansi siap cetak lengkap dengan kalimat terbilang rupiah dan ekspor PNG.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl bg-white/10">
+                <SolarCard className="w-6 h-6 text-[#93C5FD] mb-3" />
+                <div className="text-xs text-white/75">Sisa Tagihan Otomatis</div>
+                <div className="text-xl font-extrabold mt-1">Rp 1.500.000</div>
+                <div className="text-xs text-[#93C5FD] mt-1">Dari DP Rp 3.000.000</div>
+              </div>
+              <div className="p-5 rounded-2xl bg-white text-[#0E0F0C]">
+                <SolarDocumentText className="w-6 h-6 text-[#0066FF] mb-3" />
+                <div className="text-xs text-[#454745]">Terbilang Otomatis</div>
+                <div className="text-sm font-extrabold mt-1 leading-snug">
+                  &ldquo;Tiga Juta Rupiah&rdquo;
+                </div>
+                <div className="text-xs font-bold text-[#0066FF] mt-2">Siap Cetak &amp; PNG</div>
+              </div>
+            </div>
+          </div>
+          </AnimatedContent>
+
+          {/* Analitik & Filter */}
+          <AnimatedContent delay={100}>
+            <div className="bg-[#F5F6F7] rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066FF]">
+                  <SolarGraphUp className="w-4 h-4" />
+                  <span>Analitik &amp; Filter</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#0E0F0C] mt-1.5">
+                  Ringkasan Omset, Grafik Tren &amp; Mode Gelap/Terang
+                </h3>
+                <p className="mt-2 text-sm sm:text-base text-[#454745]">
+                  Pantau total omset, total terbayar, sisa piutang, dan omset hari ini dengan filter periode tanggal serta tampilan responsif di desktop maupun HP.
+                </p>
+              </div>
+              <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#E2E5E8]">
+                  <div className="text-[11px] text-[#454745]">Total Omset</div>
+                  <div className="text-sm sm:text-base font-extrabold text-[#0E0F0C] mt-1">
+                    <CountUp to={48.5} prefix="Rp " suffix=" Jt" />
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#AEE5BA]/35">
-                    <div className="text-[11px] text-[#285B1F]">Terbayar</div>
-                    <div className="text-sm sm:text-base font-extrabold text-[#229339] mt-1">
-                      Rp 39,2 Jt
-                    </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white border border-[#E2E5E8]">
+                  <div className="text-[11px] text-[#454745]">Terbayar</div>
+                  <div className="text-sm sm:text-base font-extrabold text-[#0066FF] mt-1">
+                    <CountUp to={39.2} prefix="Rp " suffix=" Jt" />
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-amber-50">
-                    <div className="text-[11px] text-[#A97D4A]">Sisa Piutang</div>
-                    <div className="text-sm sm:text-base font-extrabold text-[#A97D4A] mt-1">
-                      Rp 9,3 Jt
-                    </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white border border-[#E2E5E8]">
+                  <div className="text-[11px] text-[#454745]">Piutang</div>
+                  <div className="text-sm sm:text-base font-extrabold text-[#0066FF] mt-1">
+                    <CountUp to={9.3} prefix="Rp " suffix=" Jt" />
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#0C0C0C] text-white">
-                    <div className="text-[11px] text-neutral-300">Hari Ini</div>
-                    <div className="text-sm sm:text-base font-extrabold text-[#AEE5BA] mt-1">
-                      Rp 4,2 Jt
-                    </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#0B1F44] text-white">
+                  <div className="text-[11px] text-white/75">Hari Ini</div>
+                  <div className="text-sm sm:text-base font-extrabold text-[#93C5FD] mt-1">
+                    <CountUp to={4.2} prefix="Rp " suffix=" Jt" />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </AnimatedContent>
         </div>
       </section>
 
-      {/* ALUR KERJA: Tab-based Interactive Section */}
-      <section id="alur-kerja" className="py-16 sm:py-24 bg-white border-y border-emerald-900/10">
+      {/* ALUR KERJA */}
+      <section id="alur-kerja" className="py-16 sm:py-24 bg-[#F5F6F7] border-y border-[#E2E5E8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0C0C0C]">
-              Empat tahap dari order masuk hingga kwitansi
-            </h2>
-            <p className="mt-3 text-base text-[#5F5F5F]">
-              Pilih tiap tahap di bawah untuk melihat bagaimana KonveksiHub menangani pesanan di setiap fase.
-            </p>
-          </div>
+          <FadeContent>
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <h2
+                className="text-2xl sm:text-4xl font-black tracking-tight text-[#0E0F0C]"
+                style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+              >
+                <BlurText text="Empat tahap dari order masuk hingga kwitansi" delay={40} />
+              </h2>
+              <p className="mt-3 text-base text-[#454745]">
+                Pilih tiap tahap di bawah untuk melihat bagaimana KonveksiHub menangani pesanan di setiap fase.
+              </p>
+            </div>
+          </FadeContent>
 
-          {/* Pill Tabs */}
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {WORKFLOW_TABS.map((tab, idx) => (
               <button
                 key={tab.short}
                 type="button"
                 onClick={() => setActiveStage(idx)}
-                className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-colors cursor-pointer ${
                   activeStage === idx
-                    ? "bg-[#229339] text-white"
-                    : "bg-[#F7FCF9] border border-emerald-900/10 text-[#5F5F5F] hover:text-[#0C0C0C]"
+                    ? "bg-[#0B1F44] text-white"
+                    : "bg-white border border-[#E2E5E8] text-[#454745] hover:text-[#0E0F0C]"
                 }`}
               >
                 {tab.short}
@@ -381,25 +364,24 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Split Preview Card */}
-          <div className="bg-[#F7FCF9] border border-emerald-900/10 rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          <div className="bg-white border border-[#E2E5E8] rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
             <div className="lg:col-span-6 space-y-4">
-              <span className="inline-block px-3 py-1 rounded-md bg-[#AEE5BA]/60 text-[#285B1F] text-xs font-bold">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#0066FF] text-white text-xs font-bold">
                 {WORKFLOW_TABS[activeStage].short}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0C0C0C] leading-tight">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[#0E0F0C] leading-tight">
                 {WORKFLOW_TABS[activeStage].title}
               </h3>
-              <p className="text-base text-[#5F5F5F] leading-relaxed">
+              <p className="text-base text-[#454745] leading-relaxed">
                 {WORKFLOW_TABS[activeStage].desc}
               </p>
               <div className="pt-2">
                 <Link
                   href="/demo"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#229339] hover:text-[#285B1F]"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#0066FF] hover:text-[#0066FF]"
                 >
                   <span>Coba langsung di Mode Demo</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <SolarArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -412,26 +394,36 @@ export default function LandingPage() {
       </section>
 
       {/* SIMULASI INTERAKTIF */}
-      <section id="simulasi" className="py-16 sm:py-24">
+      <section id="simulasi" className="py-16 sm:py-24 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0C0C0C]">
-              Simulasi pelunasan order otomatis
-            </h2>
-            <p className="mt-2 text-base text-[#5F5F5F]">
-              Klik tombol di kartu bawah untuk melihat perubahan status dan sisa tagihan secara langsung.
-            </p>
-          </div>
+          <FadeContent>
+            <div className="text-center mb-10">
+              <h2
+                className="text-2xl sm:text-3xl font-black tracking-tight text-[#0E0F0C]"
+                style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+              >
+                Simulasi pelunasan order otomatis
+              </h2>
+              <p className="mt-2 text-base text-[#454745]">
+                Klik tombol di kartu bawah untuk melihat perubahan status dan sisa tagihan secara langsung.
+              </p>
+            </div>
+          </FadeContent>
 
-          <InteractiveOrderSimulation />
+          <AnimatedContent distance={24}>
+            <InteractiveOrderSimulation />
+          </AnimatedContent>
         </div>
       </section>
 
-      {/* TANYA JAWAB: Clean Accordion */}
-      <section id="tanya-jawab" className="py-16 sm:py-24 bg-white border-t border-emerald-900/10">
+      {/* TANYA JAWAB */}
+      <section id="tanya-jawab" className="py-16 sm:py-24 bg-[#F5F6F7] border-t border-[#E2E5E8]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0C0C0C]">
+            <h2
+              className="text-2xl sm:text-3xl font-black tracking-tight text-[#0E0F0C]"
+              style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+            >
               Pertanyaan yang sering diajukan
             </h2>
           </div>
@@ -442,22 +434,22 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.q}
-                  className="rounded-2xl border border-emerald-900/10 bg-[#F7FCF9] overflow-hidden"
+                  className="rounded-2xl border border-[#E2E5E8] bg-white overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-[#0C0C0C] cursor-pointer hover:bg-[#AEE5BA]/20 transition-colors"
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[#0E0F0C] cursor-pointer hover:bg-[#F5F6F7] transition-colors"
                   >
                     <span className="text-sm sm:text-base">{item.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-[#5F5F5F] shrink-0 transition-transform duration-200 ${
+                    <SolarAltArrowDown
+                      className={`w-5 h-5 text-[#454745] shrink-0 transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-sm sm:text-base text-[#5F5F5F] leading-relaxed">
+                    <div className="px-5 pb-4 text-sm sm:text-base text-[#454745] leading-relaxed">
                       {item.a}
                     </div>
                   )}
@@ -468,51 +460,56 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA BANNER (ClaPos #0C0C0C + #285B1F + #AEE5BA) */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#0C0C0C] via-[#142d1a] to-[#285B1F] text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      {/* CTA BANNER (Flat #0B1F44, Zero Gradient) */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <AnimatedContent distance={28} scale={0.98}>
+          <div className="max-w-7xl mx-auto rounded-3xl bg-[#0B1F44] text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="inline-block px-3 py-1 rounded-md bg-[#AEE5BA]/20 text-[#AEE5BA] text-xs font-semibold mb-3">
-              KonveksiHub v2.0 · Mode Demo
+            <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 text-[#93C5FD] text-xs font-bold mb-3">
+              KonveksiHub · Mode Demo
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            <h2
+              className="text-2xl sm:text-4xl font-black tracking-tight leading-tight"
+              style={{ fontFamily: "'Mona Sans', 'Inter', sans-serif" }}
+            >
               Coba langsung alur POS KonveksiHub di browser
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-neutral-300">
+            <p className="mt-3 text-sm sm:text-base text-white/85">
               Input order baru, ubah status produksi, catat cicilan DP, dan cetak kwitansi. Seluruh data demo hanya disimpan di localStorage dan otomatis terhapus saat Anda keluar.
             </p>
           </div>
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#AEE5BA] text-[#0C0C0C] hover:bg-white text-sm sm:text-base font-bold shrink-0 transition-colors"
-          >
-            <span>Buka Demo POS</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0066FF] text-white hover:bg-[#0052CC] text-sm sm:text-base font-bold shrink-0 transition-colors"
+            >
+              <span>Buka Demo POS</span>
+              <SolarArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </AnimatedContent>
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-emerald-900/10 bg-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#5F5F5F]">
-          <div className="flex items-center gap-2 font-semibold text-[#0C0C0C]">
-            <span>KonveksiHub v2.0</span>
-            <span className="text-emerald-900/20">·</span>
-            <span className="font-normal text-[#5F5F5F]">
+      <footer className="border-t border-[#E2E5E8] bg-white py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#454745]">
+          <div className="flex items-center gap-2 font-bold text-[#0E0F0C]">
+            <span>KonveksiHub</span>
+            <span className="text-[#E2E5E8]">·</span>
+            <span className="font-normal text-[#454745]">
               Portfolio Sistem POS &amp; Manajemen Order Konveksi
             </span>
           </div>
-          <div className="flex items-center gap-6 font-medium">
-            <Link href="/demo" className="hover:text-[#229339] transition-colors">
+          <div className="flex items-center gap-6 font-semibold">
+            <Link href="/demo" className="hover:text-[#0066FF] transition-colors">
               Coba Demo
             </Link>
-            <a href="#fitur" className="hover:text-[#229339] transition-colors">
+            <a href="#fitur" className="hover:text-[#0066FF] transition-colors">
               Fitur
             </a>
-            <a href="#alur-kerja" className="hover:text-[#229339] transition-colors">
+            <a href="#alur-kerja" className="hover:text-[#0066FF] transition-colors">
               Alur Kerja
             </a>
-            <a href="#tanya-jawab" className="hover:text-[#229339] transition-colors">
+            <a href="#tanya-jawab" className="hover:text-[#0066FF] transition-colors">
               Tanya Jawab
             </a>
           </div>
@@ -521,3 +518,4 @@ export default function LandingPage() {
     </div>
   );
 }
+

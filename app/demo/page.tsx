@@ -215,16 +215,19 @@ export default function DemoDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7FCF9] text-[#0C0C0C] p-3 sm:p-6 md:p-8">
+    <div
+      className="min-h-screen bg-slate-50 text-slate-900 p-3 sm:p-6 md:p-8"
+      style={{ fontFamily: "'Inter', sans-serif" }}
+    >
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Portfolio Demo Banner */}
-        <div className="bg-[#0C0C0C] text-white px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div className="bg-slate-900 text-white px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#AEE5BA] text-[#0C0C0C] font-bold text-xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-500 text-slate-900 font-bold text-xs">
               MODE DEMO
             </span>
             <span className="text-neutral-200">
-              Data tersimpan sementara di <code className="text-[#AEE5BA]">localStorage</code> dan otomatis hilang saat Anda keluar dari tab/browser.
+              Data tersimpan sementara di <code className="text-blue-400">localStorage</code> dan otomatis hilang saat Anda keluar dari tab/browser.
             </span>
           </div>
           <button
@@ -240,10 +243,10 @@ export default function DemoDashboardPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0C0C0C]">
-              KonveksiHub <span className="text-[#229339]">v2.0</span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              KonveksiHub <span className="text-blue-600">v2.0</span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#5F5F5F] mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               Demo Interaktif Sistem POS &amp; Manajemen Pesanan Konveksi
             </p>
           </div>
@@ -251,7 +254,7 @@ export default function DemoDashboardPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="px-3.5 py-2.5 rounded-xl border border-emerald-900/15 bg-white text-[#0C0C0C] hover:bg-emerald-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Beranda</span>
@@ -259,7 +262,7 @@ export default function DemoDashboardPage() {
             <button
               type="button"
               onClick={() => setIsAddOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Buat Pesanan Baru</span>
@@ -280,8 +283,8 @@ export default function DemoDashboardPage() {
               onClick={() => setDateRange(f.id as "ALL" | "TODAY" | "7D")}
               className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 dateRange === f.id
-                  ? "bg-[#0C0C0C] text-white"
-                  : "bg-white border border-emerald-900/10 text-[#5F5F5F] hover:text-[#0C0C0C]"
+                  ? "bg-slate-900 text-white"
+                  : "bg-white border border-slate-200 text-slate-500 hover:text-slate-900"
               }`}
             >
               {f.label}
@@ -295,16 +298,16 @@ export default function DemoDashboardPage() {
             onClick={() => setStatusFilter("ALL")}
             className={`p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all ${
               statusFilter === "ALL"
-                ? "bg-[#AEE5BA]/30 border-[#229339]"
-                : "bg-white border-emerald-900/10 hover:border-emerald-900/25"
+                ? "bg-blue-50 border-blue-500"
+                : "bg-white border-slate-200 hover:border-slate-300"
             }`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">Total Pesanan</span>
-              <Package className="w-4 h-4 text-[#229339]" />
+              <span className="text-xs sm:text-sm font-medium text-slate-500">Total Pesanan</span>
+              <Package className="w-4 h-4 text-blue-600" />
             </div>
-            <p className="text-2xl font-extrabold text-[#0C0C0C]">{summary.total}</p>
-            <p className="text-xs text-[#5F5F5F] mt-1">Klik lihat semua</p>
+            <p className="text-2xl font-extrabold text-slate-900">{summary.total}</p>
+            <p className="text-xs text-slate-500 mt-1">Klik lihat semua</p>
           </div>
 
           <div
@@ -312,39 +315,39 @@ export default function DemoDashboardPage() {
             className={`p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all ${
               statusFilter === "UNPAID"
                 ? "bg-amber-50 border-amber-400"
-                : "bg-white border-emerald-900/10 hover:border-emerald-900/25"
+                : "bg-white border-slate-200 hover:border-slate-300"
             }`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">Belum Lunas</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-500">Belum Lunas</span>
               <AlertCircle className="w-4 h-4 text-amber-600" />
             </div>
             <p className="text-lg sm:text-2xl font-extrabold text-amber-700 truncate">
               {formatRupiah(summary.totalPending)}
             </p>
-            <p className="text-xs text-[#5F5F5F] mt-1">{summary.unpaidCount} pesanan aktif</p>
+            <p className="text-xs text-slate-500 mt-1">{summary.unpaidCount} pesanan aktif</p>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-emerald-900/10">
+          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">Sudah Terbayar</span>
-              <CheckCircle className="w-4 h-4 text-[#229339]" />
+              <span className="text-xs sm:text-sm font-medium text-slate-500">Sudah Terbayar</span>
+              <CheckCircle className="w-4 h-4 text-blue-600" />
             </div>
-            <p className="text-lg sm:text-2xl font-extrabold text-[#229339] truncate">
+            <p className="text-lg sm:text-2xl font-extrabold text-blue-600 truncate">
               {formatRupiah(summary.totalPaid)}
             </p>
-            <p className="text-xs text-[#5F5F5F] mt-1">Total uang masuk</p>
+            <p className="text-xs text-slate-500 mt-1">Total uang masuk</p>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-emerald-900/10">
+          <div className="p-4 sm:p-5 rounded-2xl border bg-white border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">Total Omset</span>
-              <DollarSign className="w-4 h-4 text-[#0C0C0C]" />
+              <span className="text-xs sm:text-sm font-medium text-slate-500">Total Omset</span>
+              <DollarSign className="w-4 h-4 text-slate-900" />
             </div>
-            <p className="text-lg sm:text-2xl font-extrabold text-[#0C0C0C] truncate">
+            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 truncate">
               {formatRupiah(summary.totalRevenue)}
             </p>
-            <p className="text-xs text-[#5F5F5F] mt-1">Nilai keseluruhan order</p>
+            <p className="text-xs text-slate-500 mt-1">Nilai keseluruhan order</p>
           </div>
         </div>
 
@@ -357,8 +360,8 @@ export default function DemoDashboardPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                 statusFilter === st
-                  ? "bg-[#229339] text-white"
-                  : "bg-white border border-emerald-900/10 text-[#5F5F5F] hover:text-[#0C0C0C]"
+                  ? "bg-blue-600 text-white"
+                  : "bg-white border border-slate-200 text-slate-500 hover:text-slate-900"
               }`}
             >
               {st === "ALL" ? "Semua Status" : ORDER_STATUS_LABELS[st as keyof typeof ORDER_STATUS_LABELS]}
@@ -367,18 +370,18 @@ export default function DemoDashboardPage() {
         </div>
 
         {/* Orders Table */}
-        <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           {!loaded ? (
-            <div className="p-10 text-center text-sm text-[#5F5F5F]">Memuat data demo...</div>
+            <div className="p-10 text-center text-sm text-slate-500">Memuat data demo...</div>
           ) : filteredOrders.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#5F5F5F]">
+            <div className="p-10 text-center text-sm text-slate-500">
               Belum ada pesanan pada filter ini. Klik &ldquo;Buat Pesanan Baru&rdquo; untuk mencoba.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F7FCF9] border-b border-emerald-900/10 text-xs font-semibold text-[#5F5F5F]">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
                     <th className="py-3.5 px-4">Order</th>
                     <th className="py-3.5 px-4">Pelanggan</th>
                     <th className="py-3.5 px-4">Status</th>
@@ -387,7 +390,7 @@ export default function DemoDashboardPage() {
                     <th className="py-3.5 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-emerald-900/10 text-sm">
+                <tbody className="divide-y divide-slate-200 text-sm">
                   {filteredOrders.map((order) => (
                     <tr
                       key={order.id}
@@ -395,17 +398,17 @@ export default function DemoDashboardPage() {
                         setSelectedOrderId(order.id);
                         setPayAmount(order.remainingAmount);
                       }}
-                      className="hover:bg-[#F7FCF9] cursor-pointer transition-colors"
+                      className="hover:bg-slate-50 cursor-pointer transition-colors"
                     >
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-[#0C0C0C]">{order.orderNumber}</div>
-                        <div className="text-xs text-[#5F5F5F]">
+                        <div className="font-bold text-slate-900">{order.orderNumber}</div>
+                        <div className="text-xs text-slate-500">
                           {order.description} ({order.quantity} {order.unit})
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-medium text-[#0C0C0C]">{order.customer.name}</div>
-                        <div className="text-xs text-[#5F5F5F]">{formatDate(new Date(order.orderDate))}</div>
+                        <div className="font-medium text-slate-900">{order.customer.name}</div>
+                        <div className="text-xs text-slate-500">{formatDate(new Date(order.orderDate))}</div>
                       </td>
                       <td className="py-3.5 px-4">
                         <span
@@ -416,12 +419,12 @@ export default function DemoDashboardPage() {
                           {ORDER_STATUS_LABELS[order.status]}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-[#0C0C0C]">
+                      <td className="py-3.5 px-4 font-bold text-slate-900">
                         {formatRupiah(order.totalPrice)}
                       </td>
                       <td className="py-3.5 px-4 font-bold">
                         {order.remainingAmount === 0 ? (
-                          <span className="text-[#229339]">Lunas</span>
+                          <span className="text-blue-600">Lunas</span>
                         ) : (
                           <span className="text-amber-700">{formatRupiah(order.remainingAmount)}</span>
                         )}
@@ -433,7 +436,7 @@ export default function DemoDashboardPage() {
                         <button
                           type="button"
                           onClick={() => setReceiptOrder(order)}
-                          className="p-2 rounded-lg bg-[#AEE5BA]/30 text-[#285B1F] hover:bg-[#AEE5BA]/60 cursor-pointer transition-colors"
+                          className="p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer transition-colors"
                           title="Lihat Kwitansi"
                         >
                           <Printer className="w-4 h-4" />
@@ -459,9 +462,9 @@ export default function DemoDashboardPage() {
       {/* Modal: Buat Pesanan Baru */}
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-emerald-900/10 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-emerald-900/10 mb-4">
-              <h2 className="text-lg font-extrabold text-[#0C0C0C]">Buat Pesanan Demo</h2>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+              <h2 className="text-lg font-extrabold text-slate-900">Buat Pesanan Demo</h2>
               <button
                 type="button"
                 onClick={() => setIsAddOpen(false)}
@@ -474,7 +477,7 @@ export default function DemoDashboardPage() {
             <form onSubmit={handleCreateOrder} className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">
                     Nama Pelanggan *
                   </label>
                   <input
@@ -482,24 +485,24 @@ export default function DemoDashboardPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Contoh: BEM Teknik"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">
                     No. WhatsApp
                   </label>
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="08xx-xxxx-xxxx"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">
+                <label className="block text-xs font-semibold text-slate-500 mb-1">
                   Nama Produk / Pesanan *
                 </label>
                 <input
@@ -507,28 +510,28 @@ export default function DemoDashboardPage() {
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="Contoh: Kaos Sablon Cotton Combed 30s"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">Jumlah</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Jumlah</label>
                   <input
                     type="number"
                     min={1}
                     required
                     value={itemQty}
                     onChange={(e) => setItemQty(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">Satuan</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Satuan</label>
                   <select
                     value={itemUnit}
                     onChange={(e) => setItemUnit(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-500"
                   >
                     {UNIT_OPTIONS.map((u) => (
                       <option key={u.value} value={u.value}>
@@ -538,45 +541,45 @@ export default function DemoDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">Harga/Unit</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Harga/Unit</label>
                   <input
                     type="number"
                     min={0}
                     required
                     value={itemPrice}
                     onChange={(e) => setItemPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">Ongkir (Rp)</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Ongkir (Rp)</label>
                   <input
                     type="number"
                     min={0}
                     value={shippingFee}
                     onChange={(e) => setShippingFee(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">DP Awal (Rp)</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">DP Awal (Rp)</label>
                   <input
                     type="number"
                     min={0}
                     value={initialDp}
                     onChange={(e) => setInitialDp(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5F5F5F] mb-1">Metode</label>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Metode</label>
                   <select
                     value={dpMethod}
                     onChange={(e) => setDpMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-[#229339]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-500"
                   >
                     <option value="Transfer Bank">Transfer Bank</option>
                     <option value="QRIS">QRIS</option>
@@ -585,9 +588,9 @@ export default function DemoDashboardPage() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F7FCF9] border border-emerald-900/10 flex justify-between items-center">
-                <span className="text-xs font-semibold text-[#5F5F5F]">Total Tagihan</span>
-                <span className="text-base font-extrabold text-[#0C0C0C]">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                <span className="text-xs font-semibold text-slate-500">Total Tagihan</span>
+                <span className="text-base font-extrabold text-slate-900">
                   {formatRupiah(itemQty * itemPrice + (shippingFee || 0))}
                 </span>
               </div>
@@ -602,7 +605,7 @@ export default function DemoDashboardPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer"
                 >
                   Simpan ke Demo
                 </button>
@@ -615,14 +618,14 @@ export default function DemoDashboardPage() {
       {/* Modal: Detail Order & Tambah Pembayaran */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-emerald-900/10 max-h-[90vh] overflow-y-auto space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-emerald-900/10">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
-                <h2 className="text-lg font-extrabold text-[#0C0C0C]">
+                <h2 className="text-lg font-extrabold text-slate-900">
                   {selectedOrder.orderNumber}
                 </h2>
-                <p className="text-xs text-[#5F5F5F]">
-                  {selectedOrder.customer.name} · {selectedOrder.customer.phone}
+                <p className="text-xs text-slate-500">
+                  {selectedOrder.customer.name} Â· {selectedOrder.customer.phone}
                 </p>
               </div>
               <button
@@ -636,7 +639,7 @@ export default function DemoDashboardPage() {
 
             {/* Status Switcher */}
             <div>
-              <div className="text-xs font-semibold text-[#5F5F5F] mb-2 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" /> Status Produksi
               </div>
               <div className="flex flex-wrap gap-2">
@@ -648,8 +651,8 @@ export default function DemoDashboardPage() {
                       onClick={() => handleStatusChange(selectedOrder.id, st)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                         selectedOrder.status === st
-                          ? "bg-[#0C0C0C] text-white"
-                          : "bg-slate-100 text-[#5F5F5F] hover:text-[#0C0C0C]"
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-100 text-slate-500 hover:text-slate-900"
                       }`}
                     >
                       {ORDER_STATUS_LABELS[st]}
@@ -661,13 +664,13 @@ export default function DemoDashboardPage() {
 
             {/* Payment Summary */}
             <div className="grid grid-cols-3 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-[#F7FCF9] border border-emerald-900/10">
-                <div className="text-xs text-[#5F5F5F]">Total</div>
-                <div className="font-bold text-[#0C0C0C]">{formatRupiah(selectedOrder.totalPrice)}</div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-xs text-slate-500">Total</div>
+                <div className="font-bold text-slate-900">{formatRupiah(selectedOrder.totalPrice)}</div>
               </div>
-              <div className="p-3 rounded-xl bg-[#AEE5BA]/30 border border-[#229339]/30">
-                <div className="text-xs text-[#285B1F]">Terbayar</div>
-                <div className="font-bold text-[#229339]">{formatRupiah(selectedOrder.paidAmount)}</div>
+              <div className="p-3 rounded-xl bg-blue-50 border border-blue-500/30">
+                <div className="text-xs text-blue-700">Terbayar</div>
+                <div className="font-bold text-blue-600">{formatRupiah(selectedOrder.paidAmount)}</div>
               </div>
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
                 <div className="text-xs text-amber-800">Sisa</div>
@@ -681,10 +684,10 @@ export default function DemoDashboardPage() {
             {selectedOrder.remainingAmount > 0 && (
               <form
                 onSubmit={handleAddPayment}
-                className="p-4 rounded-xl bg-[#F7FCF9] border border-emerald-900/10 space-y-3"
+                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
               >
-                <div className="text-xs font-bold text-[#0C0C0C] flex items-center gap-1.5">
-                  <CreditCard className="w-4 h-4 text-[#229339]" /> Catat Cicilan / Pelunasan
+                <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-blue-600" /> Catat Cicilan / Pelunasan
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
                   <input
@@ -718,21 +721,21 @@ export default function DemoDashboardPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   Simpan Pembayaran
                 </button>
               </form>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-emerald-900/10">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => {
                   setReceiptOrder(selectedOrder);
                   setSelectedOrderId(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0C0C0C] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 <span>Buka Kwitansi &amp; Terbilang</span>
@@ -745,11 +748,11 @@ export default function DemoDashboardPage() {
       {/* Modal: Kwitansi Demo (Tanpa TTD, Stempel, & No Rekening) */}
       {receiptOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-emerald-900/10 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-emerald-900/10">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
-                <div className="text-xs font-semibold text-[#229339]">KWITANSI DEMO</div>
-                <h3 className="text-lg font-extrabold text-[#0C0C0C]">KonveksiHub v2.0</h3>
+                <div className="text-xs font-semibold text-blue-600">KWITANSI DEMO</div>
+                <h3 className="text-lg font-extrabold text-slate-900">KonveksiHub v2.0</h3>
               </div>
               <button
                 type="button"
@@ -762,27 +765,27 @@ export default function DemoDashboardPage() {
 
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#5F5F5F]">No. Order</span>
+                <span className="text-slate-500">No. Order</span>
                 <span className="font-bold">{receiptOrder.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5F5F5F]">Pelanggan</span>
+                <span className="text-slate-500">Pelanggan</span>
                 <span className="font-semibold">{receiptOrder.customer.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5F5F5F]">Pesanan</span>
+                <span className="text-slate-500">Pesanan</span>
                 <span className="font-semibold">
                   {receiptOrder.description} ({receiptOrder.quantity} {receiptOrder.unit})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5F5F5F]">Sudah Dibayar</span>
-                <span className="font-extrabold text-[#229339]">
+                <span className="text-slate-500">Sudah Dibayar</span>
+                <span className="font-extrabold text-blue-600">
                   {formatRupiah(receiptOrder.paidAmount)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5F5F5F]">Sisa Tagihan</span>
+                <span className="text-slate-500">Sisa Tagihan</span>
                 <span className="font-bold">
                   {receiptOrder.remainingAmount === 0
                     ? "Rp 0 (LUNAS)"
@@ -791,9 +794,9 @@ export default function DemoDashboardPage() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#F7FCF9] border border-emerald-900/10">
-              <div className="text-xs text-[#5F5F5F]">Terbilang Otomatis:</div>
-              <div className="text-sm font-bold text-[#0C0C0C] mt-1">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-xs text-slate-500">Terbilang Otomatis:</div>
+              <div className="text-sm font-bold text-slate-900 mt-1">
                 {receiptOrder.paidAmount > 0
                   ? `${numberToWords(receiptOrder.paidAmount)} Rupiah`
                   : "Nol Rupiah"}
@@ -804,7 +807,7 @@ export default function DemoDashboardPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Kwitansi</span>
@@ -816,3 +819,4 @@ export default function DemoDashboardPage() {
     </div>
   );
 }
+
