@@ -1,7 +1,7 @@
 // Company Information for Receipt/Invoice
 export const COMPANY_INFO = {
-  name: "CV. AKSARA INOVATIF",
-  address: "Dsn Gumuk Bago, Desa Nogosari, Kec Rambipuji",
+  name: "KONVEKSIHUB",
+  address: "Indonesia",
   phone: "08xx-xxxx-xxxx",
   logo: "/logo.png", // Path to company logo
 
@@ -11,7 +11,7 @@ export const COMPANY_INFO = {
       id: "bca-cv",
       name: "BCA",
       accountNumber: "",
-      accountName: "A.N CV Aksara Inovatif",
+      accountName: "A.N KonveksiHub",
     },
     {
       id: "qris-cv",
@@ -29,14 +29,14 @@ export const COMPANY_INFO = {
     id: "bca-cv",
     name: "BCA",
     accountNumber: "",
-    accountName: "A.N CV Aksara Inovatif",
+    accountName: "A.N KonveksiHub",
     paymentMethod: "Transfer BCA",
-    displayText: "Transfer BCA - A.N CV Aksara Inovatif",
+    displayText: "Transfer BCA - A.N KonveksiHub",
   },
   accountNumber: "",
-  accountName: "A.N CV Aksara Inovatif",
+  accountName: "A.N KonveksiHub",
   bankName: "BCA",
-  defaultBankInfo: "Transfer BCA - A.N CV Aksara Inovatif",
+  defaultBankInfo: "Transfer BCA - A.N KonveksiHub",
 };
 
 export interface ReceiverPreset {
@@ -114,7 +114,7 @@ export function formatPaymentMethodDisplay(payment: {
   accountNumber?: string | null;
   accountName?: string | null;
 }): string {
-  if (!payment) return "Transfer BCA - A.N CV Aksara Inovatif";
+  if (!payment) return "Transfer BCA - A.N KonveksiHub";
   const display = (payment.paymentMethod || "Transfer BCA").replace(/\s*-\s*$/, "").trim();
   if (payment.accountName && !display.includes(payment.accountName)) {
     return `${display} - ${payment.accountName}`;

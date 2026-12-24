@@ -10,11 +10,11 @@ const workSans = Work_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://cv-aksarainovatif.vercel.app"),
-  title: "CV. Aksara Inovatif - Sistem POS Konveksi",
-  description: "Sistem manajemen pesanan dan pembayaran untuk usaha konveksi",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://konveksihub.vercel.app"),
+  title: "KonveksiHub - Sistem POS & Manajemen Pesanan Konveksi",
+  description: "Sistem manajemen pesanan, produksi, dan pembayaran untuk usaha konveksi",
   openGraph: {
-    title: "CV. Aksara Inovatif - Sistem Manajemen Pesanan & Pembayaran",
+    title: "KonveksiHub - Sistem Manajemen Pesanan & Pembayaran",
     description:
       "Kelola pesanan konveksi, lacak status produksi, dan pantau pembayaran dalam satu dashboard terintegrasi.",
     images: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: "/api/og?mode=light",
         width: 1200,
         height: 630,
-        alt: "CV. Aksara Inovatif - Dashboard POS Konveksi",
+        alt: "KonveksiHub - Dashboard POS Konveksi",
       },
     ],
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CV. Aksara Inovatif - Sistem Manajemen Pesanan & Pembayaran",
+    title: "KonveksiHub - Sistem Manajemen Pesanan & Pembayaran",
     description:
       "Kelola pesanan konveksi, lacak status produksi, dan pantau pembayaran dalam satu dashboard terintegrasi.",
     images: ["/api/og?mode=light"],

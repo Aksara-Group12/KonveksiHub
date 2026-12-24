@@ -20,13 +20,7 @@ export function HeroPosMockup() {
 
   return (
     <div className="relative">
-      {/* Mint & green ambient glow */}
-      <div
-        aria-hidden="true"
-        className="absolute -inset-4 bg-gradient-to-tr from-[#AEE5BA]/60 via-[#F7FCF9] to-[#229339]/20 rounded-3xl blur-2xl opacity-90"
-      />
-
-      {/* Main POS Window */}
+      {/* Main POS Window (single elevated foreground surface) */}
       <div
         data-ui="true"
         className="relative bg-white border border-emerald-900/15 rounded-3xl shadow-xl shadow-emerald-950/5 overflow-hidden"
@@ -189,11 +183,11 @@ export function HeroPosMockup() {
         </div>
       </div>
 
-      {/* Floating bottom-left pill */}
-      <div className="hidden sm:flex items-center gap-2.5 absolute -bottom-4 -left-4 bg-[#0C0C0C] text-white rounded-2xl px-4 py-2.5 shadow-lg">
-        <span className="w-2.5 h-2.5 rounded-full bg-[#AEE5BA]" />
+      {/* Floating bottom-left status tag */}
+      <div className="hidden sm:flex items-center gap-2.5 absolute -bottom-4 -left-4 bg-[#0C0C0C] text-white rounded-xl px-4 py-2.5">
+        <span className="w-2 h-2 rounded-full bg-[#AEE5BA]" />
         <span className="text-xs font-semibold">
-          Demo Interaktif · Simpan di localStorage
+          Demo di localStorage · Hilang saat keluar
         </span>
       </div>
     </div>

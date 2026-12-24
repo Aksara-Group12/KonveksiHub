@@ -4,17 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
-  CreditCard,
   FileText,
-  Layers,
-  Moon,
-  Package,
-  Printer,
-  SlidersHorizontal,
-  TrendingUp,
-  Users,
 } from "lucide-react";
 import {
   HeroPosMockup,
@@ -26,12 +17,12 @@ const WORKFLOW_TABS = [
   {
     short: "1. Catat Order",
     title: "Input pesanan multi-item & DP awal dalam satu form",
-    desc: "Tambahkan beberapa produk sekaligus dengan satuan fleksibel (pcs, lusin, kodi, meter), ongkos kirim, dan nominal DP awal langsung terhubung ke data pelanggan.",
+    desc: "Tambahkan beberapa produk sekaligus dengan satuan fleksibel (pcs, lusin, kodi, meter), ongkos kirim, dan nominal DP awal yang langsung terhubung ke data pelanggan.",
   },
   {
     short: "2. Pantau Produksi",
     title: "Lacak status produksi dari antrean hingga siap ambil",
-    desc: "Setiap pesanan bergerak jelas melalui status PENDING, PRODUCTION, READY, hingga COMPLETED sehingga tim produksi dan admin selalu sinkron.",
+    desc: "Setiap pesanan melewati status PENDING, PRODUCTION, READY, hingga COMPLETED sehingga tim produksi dan admin selalu melihat status yang sama.",
   },
   {
     short: "3. Cicilan & Lunas",
@@ -74,144 +65,137 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F7FCF9] text-[#0C0C0C] selection:bg-[#229339] selection:text-white">
-      {/* Sticky Navbar */}
-      <header className="sticky top-0 z-40 bg-[#F7FCF9]/90 backdrop-blur-md border-b border-emerald-900/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2.5">
+      {/* Navbar (ClaPos style: logo left, centered links with active indicator, outlined CTA right) */}
+      <header className="sticky top-0 z-40 bg-[#F7FCF9]/95 backdrop-blur-sm border-b border-emerald-900/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
             <img
               src="/logo.png"
               alt="Logo KonveksiHub"
-              width={32}
-              height={32}
-              className="w-8 h-8 object-contain rounded-lg"
+              width={28}
+              height={28}
+              className="w-7 h-7 object-contain rounded-md"
             />
-            <span className="font-extrabold text-lg tracking-tight text-[#0C0C0C]">
+            <span className="font-bold text-lg tracking-tight text-[#0C0C0C]">
               KonveksiHub
-            </span>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#AEE5BA]/60 text-[#285B1F]">
-              v2.0
             </span>
           </Link>
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5F5F5F]"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5F5F5F]"
           >
+            <a
+              href="#"
+              className="relative text-[#0C0C0C] font-semibold py-1"
+            >
+              <span>Beranda</span>
+              <span
+                aria-hidden="true"
+                className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-5 h-[3px] rounded-full bg-[#229339]"
+              />
+            </a>
             <a href="#fitur" className="hover:text-[#0C0C0C] transition-colors">
               Fitur
             </a>
             <a href="#alur-kerja" className="hover:text-[#0C0C0C] transition-colors">
               Alur Kerja
             </a>
-            <a href="#simulasi" className="hover:text-[#0C0C0C] transition-colors">
-              Simulasi
-            </a>
             <a href="#tanya-jawab" className="hover:text-[#0C0C0C] transition-colors">
               Tanya Jawab
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center shrink-0">
             <Link
               href="/demo"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-sm font-semibold shadow-sm transition-all"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-white hover:bg-[#AEE5BA]/20 text-[#0C0C0C] border border-emerald-900/15 text-sm font-semibold transition-colors"
             >
-              <span>Coba Demo</span>
-              <ArrowRight className="w-4 h-4" />
+              Coba Demo
             </Link>
           </div>
         </div>
       </header>
 
-      {/* HERO: ClaPos Mint Split POS Layout */}
-      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-10">
-            {/* Left copy */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#AEE5BA]/45 border border-[#229339]/25 text-[#285B1F] text-xs font-bold">
-                <span className="w-2 h-2 rounded-full bg-[#229339]" />
-                <span>Sistem POS &amp; Manajemen Order Konveksi v2.0</span>
-              </div>
+      {/* HERO: Centered ClaPos Header + Interactive POS Preview */}
+      <section className="pt-14 pb-16 sm:pt-20 sm:pb-24">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          {/* Pill announcement badge */}
+          <div className="inline-flex items-center gap-2.5 p-1 pr-4 rounded-full bg-white border border-emerald-900/10 mb-7">
+            <span className="px-3 py-1 rounded-full bg-[#229339] text-white text-xs font-semibold">
+              v2.0
+            </span>
+            <span className="text-xs sm:text-sm font-medium text-[#5F5F5F]">
+              POS &amp; Manajemen Order Konveksi
+            </span>
+          </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0C0C0C] leading-[1.1]">
-                Kelola order konveksi lebih cepat, rapi, dan tanpa tagihan terlewat.
-              </h1>
+          {/* Centered 2-line Headline with green accent */}
+          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#0C0C0C] leading-[1.12]">
+            Kelola Order{" "}
+            <span className="text-[#229339]">Konveksi</span>
+            <br />
+            Dalam Satu Sistem
+          </h1>
 
-              <p className="text-base sm:text-lg text-[#5F5F5F] leading-relaxed max-w-xl">
-                Satu dashboard POS terintegrasi untuk mencatat pesanan custom multi-item, memantau 4 tahap produksi, mengelola DP &amp; cicilan, hingga mencetak kwitansi otomatis.
-              </p>
+          {/* Centered Subtitle */}
+          <p className="mt-5 text-base sm:text-lg text-[#5F5F5F] leading-relaxed max-w-2xl mx-auto">
+            Catat pesanan custom multi-item, pantau 4 tahap produksi, kelola cicilan DP, hingga cetak kwitansi otomatis tanpa selisih.
+          </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-sm sm:text-base font-semibold shadow-md shadow-emerald-900/15 transition-all"
-                >
-                  <span>Coba Demo Gratis</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <a
-                  href="#fitur"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-[#AEE5BA]/20 text-[#0C0C0C] border border-emerald-900/15 text-sm sm:text-base font-semibold transition-all"
-                >
-                  <span>Jelajahi Fitur</span>
-                </a>
-              </div>
+          {/* Centered Dual CTAs */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#229339] hover:bg-[#285B1F] text-white text-sm sm:text-base font-semibold transition-colors"
+            >
+              <span>Coba Demo</span>
+            </Link>
+            <a
+              href="#fitur"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-[#AEE5BA]/20 text-[#0C0C0C] border border-emerald-900/15 text-sm sm:text-base font-semibold transition-colors"
+            >
+              <span>Lihat Fitur</span>
+            </a>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-[#5F5F5F]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#229339]" /> Multi-item &amp; Ongkir
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#229339]" /> Cicilan DP Otomatis
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#229339]" /> Demo di localStorage
-                </span>
-              </div>
-            </div>
-
-            {/* Right interactive POS mockup */}
-            <div className="lg:col-span-6">
-              <HeroPosMockup />
-            </div>
+          {/* Centered Interactive POS Mockup below Hero */}
+          <div className="mt-14 max-w-3xl mx-auto text-left">
+            <HeroPosMockup />
           </div>
         </div>
       </section>
 
-      {/* BENTO GRID: Semua Fitur Utama */}
+      {/* FITUR UTAMA: Flat, asymmetric hierarchy without nested boxes or icon squares */}
       <section id="fitur" className="py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#AEE5BA]/50 text-[#285B1F] text-xs font-bold mb-3">
-              Fitur Lengkap
-            </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0C0C0C]">
-              Semua fitur operasional konveksi dalam satu sistem
+              Dibangun untuk alur kerja konveksi custom
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#5F5F5F]">
-              Dirancang khusus untuk alur kerja konveksi custom — dari pencatatan spesifikasi barang hingga pelaporan keuangan harian.
+              Mulai dari input spesifikasi barang, pemantauan produksi, hingga kwitansi siap cetak.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
-            {/* Bento 1: Multi-item & Ongkir (Span 4) */}
-            <div className="md:col-span-4 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            {/* Feature 1: Multi-item & Ongkir (Span 4) */}
+            <div className="md:col-span-4 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-[#AEE5BA]/45 text-[#285B1F] flex items-center justify-center mb-4">
-                  <Layers className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#0C0C0C]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
+                  Manajemen Order
+                </span>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#0C0C0C] mt-1.5">
                   Pesanan Multi-Item &amp; Ongkos Kirim
                 </h3>
                 <p className="mt-2 text-sm sm:text-base text-[#5F5F5F] max-w-xl">
-                  Catat banyak produk dalam satu nomor order (lanyard, kaos, seragam) dengan satuan fleksibel (pcs, lusin, kodi, meter, roll), harga per unit, serta rincian ongkos kirim.
+                  Satu nomor order dapat menampung banyak item (lanyard, kaos, seragam) dengan satuan pcs, lusin, kodi, meter, atau roll, ditambah rincian ongkos kirim.
                 </p>
               </div>
 
               <div
                 data-ui="true"
-                className="mt-6 rounded-2xl bg-[#F7FCF9] border border-emerald-900/10 p-4 space-y-2 text-xs sm:text-sm"
+                className="mt-6 pt-4 border-t border-emerald-900/10 space-y-2 text-xs sm:text-sm"
               >
                 <div className="flex justify-between font-medium text-[#0C0C0C]">
                   <span>1. Lanyard Printing 2cm (250 pcs)</span>
@@ -221,22 +205,22 @@ export default function LandingPage() {
                   <span>2. ID Card Holder Kulit (250 pcs)</span>
                   <span className="font-bold">Rp 1.250.000</span>
                 </div>
-                <div className="flex justify-between text-[#5F5F5F] pt-2 border-t border-emerald-900/10">
+                <div className="flex justify-between text-[#5F5F5F] pt-1">
                   <span>Ongkos Kirim (Cargo)</span>
                   <span className="font-semibold text-[#0C0C0C]">Rp 45.000</span>
                 </div>
               </div>
             </div>
 
-            {/* Bento 2: 4 Tahap Produksi (Span 2 - Dark Charcoal #0C0C0C) */}
-            <div className="md:col-span-2 bg-[#0C0C0C] text-white rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            {/* Feature 2: 4 Tahap Produksi (Span 2 - Dark Charcoal #0C0C0C) */}
+            <div className="md:col-span-2 bg-[#0C0C0C] text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-white/10 text-[#AEE5BA] flex items-center justify-center mb-4">
-                  <Package className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold">4 Tahap Produksi</h3>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#AEE5BA]">
+                  Tracking Produksi
+                </span>
+                <h3 className="text-xl font-bold mt-1.5">4 Tahap Produksi</h3>
                 <p className="mt-2 text-sm text-neutral-300">
-                  Pantau progres pengerjaan secara real-time tanpa perlu bolak-balik cek ke bagian produksi.
+                  Pantau status pengerjaan secara real-time tanpa bolak-balik cek ke gudang.
                 </p>
               </div>
 
@@ -244,12 +228,12 @@ export default function LandingPage() {
                 {[
                   { name: "PENDING", color: "bg-[#A97D4A]/25 text-[#e6c299]" },
                   { name: "PRODUCTION", color: "bg-[#AEE5BA]/20 text-[#AEE5BA]" },
-                  { name: "READY", color: "bg-[#229339]/35 text-[#AEE5BA]" },
+                  { name: "READY", color: "bg-[#229339]/40 text-[#AEE5BA]" },
                   { name: "COMPLETED", color: "bg-white/15 text-neutral-200" },
                 ].map((st) => (
                   <div
                     key={st.name}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold tracking-wide flex items-center justify-between ${st.color}`}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold tracking-wide flex items-center justify-between ${st.color}`}
                   >
                     <span>{st.name}</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -258,42 +242,42 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Bento 3: Pembayaran Bertahap (Span 3) */}
-            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            {/* Feature 3: Pembayaran Bertahap (Span 3) */}
+            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-[#AEE5BA]/45 text-[#285B1F] flex items-center justify-center mb-4">
-                  <CreditCard className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#0C0C0C]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
+                  Pembayaran
+                </span>
+                <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
                   DP, Cicilan &amp; Sisa Tagihan Otomatis
                 </h3>
                 <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
-                  Terima pembayaran bertahap (DP awal, cicilan, hingga pelunasan) via Transfer Bank, QRIS, atau Tunai. Sisa piutang terhitung otomatis setiap kali transaksi masuk.
+                  Catat DP awal, cicilan, dan pelunasan via Transfer Bank, QRIS, atau Tunai. Sisa piutang terhitung otomatis setiap kali pembayaran masuk.
                 </p>
               </div>
 
               <div
                 data-ui="true"
-                className="mt-6 rounded-2xl bg-[#F7FCF9] border border-emerald-900/10 p-4 flex items-center justify-between gap-4"
+                className="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-4"
               >
                 <div>
                   <div className="text-xs text-[#5F5F5F]">Terbayar</div>
-                  <div className="text-base font-extrabold text-[#229339]">Rp 3.000.000</div>
+                  <div className="text-lg font-extrabold text-[#229339]">Rp 3.000.000</div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-[#5F5F5F]">Sisa Tagihan</div>
-                  <div className="text-base font-extrabold text-[#A97D4A]">Rp 1.500.000</div>
+                  <div className="text-lg font-extrabold text-[#A97D4A]">Rp 1.500.000</div>
                 </div>
               </div>
             </div>
 
-            {/* Bento 4: Kwitansi Cetak & PNG (Span 3) */}
-            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            {/* Feature 4: Kwitansi Cetak & PNG (Span 3) */}
+            <div className="md:col-span-3 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-[#AEE5BA]/45 text-[#285B1F] flex items-center justify-center mb-4">
-                  <Printer className="w-5 h-5" />
-                </div>
-                <h3 className="text-xl font-bold text-[#0C0C0C]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
+                  Dokumen &amp; Cetak
+                </span>
+                <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
                   Kwitansi Cetak, Terbilang &amp; Ekspor PNG
                 </h3>
                 <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
@@ -303,60 +287,52 @@ export default function LandingPage() {
 
               <div
                 data-ui="true"
-                className="mt-6 rounded-2xl bg-[#F7FCF9] border border-emerald-900/10 p-4 flex items-center justify-between gap-3"
+                className="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#229339] shrink-0" />
-                  <span className="text-xs font-semibold text-[#0C0C0C]">
+                  <span className="text-xs sm:text-sm font-semibold text-[#0C0C0C]">
                     &ldquo;Tiga Juta Rupiah&rdquo;
                   </span>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-[#229339] text-white text-xs font-semibold">
+                <span className="px-3 py-1 rounded-lg bg-[#229339] text-white text-xs font-semibold">
                   Simpan PNG
                 </span>
               </div>
             </div>
 
-            {/* Bento 5: Analitik, Customer CRM, Filter & Dark Mode (Span 6) */}
-            <div className="md:col-span-6 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-7 shadow-sm">
+            {/* Feature 5: Analitik, Customer CRM, Filter & Dark Mode (Span 6) */}
+            <div className="md:col-span-6 bg-white rounded-3xl border border-emerald-900/10 p-6 sm:p-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
                 <div className="lg:col-span-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#AEE5BA]/45 text-[#285B1F] flex items-center justify-center">
-                      <TrendingUp className="w-5 h-5" />
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-[#F7FCF9] border border-emerald-900/10 text-[#0C0C0C] flex items-center justify-center">
-                      <Users className="w-5 h-5" />
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-[#F7FCF9] border border-emerald-900/10 text-[#0C0C0C] flex items-center justify-center">
-                      <SlidersHorizontal className="w-5 h-5" />
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-[#0C0C0C] text-[#AEE5BA] flex items-center justify-center">
-                      <Moon className="w-5 h-5" />
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-bold text-[#0C0C0C]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#229339]">
+                    Ringkasan &amp; Utilitas
+                  </span>
+                  <h3 className="text-xl font-bold text-[#0C0C0C] mt-1.5">
                     Analitik Omset, Data Pelanggan, Filter Tanggal &amp; Dark Mode
                   </h3>
                   <p className="mt-2 text-sm sm:text-base text-[#5F5F5F]">
-                    Pantau total omset, total terbayar, sisa piutang, dan grafik tren keuangan secara real-time. Lengkap dengan manajemen pelanggan (CRUD), filter periode tanggal, serta tampilan responsif dengan mode gelap &amp; terang.
+                    Pantau total omset, total terbayar, sisa piutang, dan grafik tren keuangan. Lengkap dengan manajemen pelanggan (CRUD), filter periode tanggal, serta mode gelap &amp; terang.
                   </p>
                 </div>
 
-                <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3" data-ui="true">
-                  <div className="p-3.5 rounded-2xl bg-[#F7FCF9] border border-emerald-900/10">
+                <div
+                  className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3"
+                  data-ui="true"
+                >
+                  <div className="p-3.5 rounded-2xl bg-[#F7FCF9]">
                     <div className="text-[11px] text-[#5F5F5F]">Total Omset</div>
                     <div className="text-sm sm:text-base font-extrabold text-[#0C0C0C] mt-1">
                       Rp 48,5 Jt
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#AEE5BA]/35 border border-[#229339]/25">
+                  <div className="p-3.5 rounded-2xl bg-[#AEE5BA]/35">
                     <div className="text-[11px] text-[#285B1F]">Terbayar</div>
                     <div className="text-sm sm:text-base font-extrabold text-[#229339] mt-1">
                       Rp 39,2 Jt
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80">
+                  <div className="p-3.5 rounded-2xl bg-amber-50">
                     <div className="text-[11px] text-[#A97D4A]">Sisa Piutang</div>
                     <div className="text-sm sm:text-base font-extrabold text-[#A97D4A] mt-1">
                       Rp 9,3 Jt
@@ -380,10 +356,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0C0C0C]">
-              Alur kerja yang mengikuti ritme produksi
+              Empat tahap dari order masuk hingga kwitansi
             </h2>
             <p className="mt-3 text-base text-[#5F5F5F]">
-              Pilih setiap tahap di bawah untuk melihat bagaimana KonveksiHub menangani pesanan dari awal masuk hingga kwitansi terbit.
+              Pilih tiap tahap di bawah untuk melihat bagaimana KonveksiHub menangani pesanan di setiap fase.
             </p>
           </div>
 
@@ -394,9 +370,9 @@ export default function LandingPage() {
                 key={tab.short}
                 type="button"
                 onClick={() => setActiveStage(idx)}
-                className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                   activeStage === idx
-                    ? "bg-[#229339] text-white shadow-sm"
+                    ? "bg-[#229339] text-white"
                     : "bg-[#F7FCF9] border border-emerald-900/10 text-[#5F5F5F] hover:text-[#0C0C0C]"
                 }`}
               >
@@ -408,7 +384,7 @@ export default function LandingPage() {
           {/* Split Preview Card */}
           <div className="bg-[#F7FCF9] border border-emerald-900/10 rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
             <div className="lg:col-span-6 space-y-4">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#AEE5BA]/60 text-[#285B1F] text-xs font-bold">
+              <span className="inline-block px-3 py-1 rounded-md bg-[#AEE5BA]/60 text-[#285B1F] text-xs font-bold">
                 {WORKFLOW_TABS[activeStage].short}
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0C0C0C] leading-tight">
@@ -443,7 +419,7 @@ export default function LandingPage() {
               Simulasi pelunasan order otomatis
             </h2>
             <p className="mt-2 text-base text-[#5F5F5F]">
-              Coba langsung bagaimana status produksi dan sisa tagihan berubah otomatis saat pembayaran dilunasi.
+              Klik tombol di kartu bawah untuk melihat perubahan status dan sisa tagihan secara langsung.
             </p>
           </div>
 
@@ -494,21 +470,21 @@ export default function LandingPage() {
 
       {/* CTA BANNER (ClaPos #0C0C0C + #285B1F + #AEE5BA) */}
       <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#0C0C0C] via-[#142d1a] to-[#285B1F] text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-xl">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#0C0C0C] via-[#142d1a] to-[#285B1F] text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#AEE5BA]/20 text-[#AEE5BA] text-xs font-semibold mb-3">
+            <span className="inline-block px-3 py-1 rounded-md bg-[#AEE5BA]/20 text-[#AEE5BA] text-xs font-semibold mb-3">
               KonveksiHub v2.0 · Mode Demo
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Siap mencoba alur POS KonveksiHub langsung di browser?
+              Coba langsung alur POS KonveksiHub di browser
             </h2>
             <p className="mt-3 text-sm sm:text-base text-neutral-300">
-              Coba input order, ubah status produksi, catat cicilan DP, dan cetak kwitansi. Semua data demo hanya tersimpan di localStorage dan otomatis hilang saat Anda keluar.
+              Input order baru, ubah status produksi, catat cicilan DP, dan cetak kwitansi. Seluruh data demo hanya disimpan di localStorage dan otomatis terhapus saat Anda keluar.
             </p>
           </div>
           <Link
             href="/demo"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#AEE5BA] text-[#0C0C0C] hover:bg-white text-sm sm:text-base font-bold shrink-0 shadow-md transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#AEE5BA] text-[#0C0C0C] hover:bg-white text-sm sm:text-base font-bold shrink-0 transition-colors"
           >
             <span>Buka Demo POS</span>
             <ArrowRight className="w-4 h-4" />

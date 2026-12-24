@@ -556,7 +556,7 @@ export default function ReceiptPage() {
             <span className="text-xs text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold">
               {receipt.documentType === "NOTA"
                 ? "Nota Pesanan Resmi"
-                : "Format Resmi CV. Aksara Inovatif"}
+                : "Format Resmi KonveksiHub"}
             </span>
           </div>
 
@@ -804,7 +804,7 @@ export default function ReceiptPage() {
           >
             <img
               src={RECEIPT_LOGO_BASE64}
-              alt="Watermark Aksara"
+              alt="Watermark KonveksiHub"
               width={180}
               height={180}
               style={{ width: "180px", height: "180px", objectFit: "contain" }}
@@ -818,7 +818,7 @@ export default function ReceiptPage() {
                 color: "#825927",
               }}
             >
-              AKSARA ORGANIZER
+              KONVEKSIHUB
             </span>
           </div>
 
@@ -844,7 +844,7 @@ export default function ReceiptPage() {
               >
                 <img
                   src={RECEIPT_LOGO_BASE64}
-                  alt="Logo Aksara"
+                  alt="Logo KonveksiHub"
                   width={50}
                   height={55}
                   style={{ width: "50px", height: "55px", objectFit: "contain" }}
@@ -858,7 +858,7 @@ export default function ReceiptPage() {
                     marginTop: "1.5px",
                   }}
                 >
-                  AKSARA ORGANIZER
+                  KONVEKSIHUB
                 </span>
               </div>
 
