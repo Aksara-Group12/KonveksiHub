@@ -177,7 +177,7 @@ export default function WiseNavbar() {
       {/* Top Navbar */}
       <header className="relative z-50 bg-white/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-8">
+          <div className="flex-1 flex items-center justify-start">
             <Link href="/" className="inline-flex items-center gap-2 shrink-0">
               <img
                 src="/logo.png"
@@ -193,34 +193,34 @@ export default function WiseNavbar() {
                 KonveksiHub
               </span>
             </Link>
-
-            <nav
-              aria-label="Navigasi utama"
-              className="hidden md:flex items-center gap-2 text-sm text-[#0E0F0C]"
-            >
-              {MENU_ITEMS.map((item) => {
-                const isActive = activeMenu === item.key;
-                return (
-                  <a
-                    key={item.key}
-                    href={item.href}
-                    onMouseEnter={() => setActiveMenu(item.key)}
-                    onFocus={() => setActiveMenu(item.key)}
-                    onClick={() => setActiveMenu(null)}
-                    className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ease-out ${
-                      isActive
-                        ? "bg-[#EFF6FF] text-[#0066FF] font-bold"
-                        : "bg-transparent text-[#0E0F0C] font-medium hover:font-bold hover:bg-[#F5F6F7]"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </nav>
           </div>
 
-          <div className="flex items-center gap-5 shrink-0">
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden md:flex items-center justify-center gap-2 text-sm text-[#0E0F0C] shrink-0"
+          >
+            {MENU_ITEMS.map((item) => {
+              const isActive = activeMenu === item.key;
+              return (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  onMouseEnter={() => setActiveMenu(item.key)}
+                  onFocus={() => setActiveMenu(item.key)}
+                  onClick={() => setActiveMenu(null)}
+                  className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ease-out ${
+                    isActive
+                      ? "bg-[#EFF6FF] text-[#0066FF] font-bold"
+                      : "bg-transparent text-[#0E0F0C] font-medium hover:font-bold hover:bg-[#F5F6F7]"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="flex-1 flex items-center justify-end gap-5 shrink-0">
             <a
               href="#tanya-jawab"
               onMouseEnter={() => setActiveMenu(null)}
