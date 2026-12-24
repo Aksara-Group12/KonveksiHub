@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200, height=630">
+  <title>OG Image - Light Mode</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 1200px;
+      height: 630px;
+      font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background pattern */
+    .bg-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.04) 0%, transparent 40%);
+    }
+
+    /* Subtle grid */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      padding: 48px 56px;
+      gap: 48px;
+    }
+
+    /* Left content area */
+    .left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: white;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .logo-img img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+
+    .company-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .company-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .tagline {
+      font-size: 42px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.15;
+      letter-spacing: -1px;
+    }
+
+    .tagline .highlight {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .description {
+      font-size: 17px;
+      color: #64748b;
+      line-height: 1.6;
+      max-width: 480px;
+    }
+
+    /* Feature badges */
+    .badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid;
+    }
+
+    .badge.blue {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .badge.amber {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .badge.green {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .badge.slate {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .badge-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Right side - Dashboard mockup */
+    .right {
+      width: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .mock-card {
+      background: white;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .card-icon.blue { background: #eff6ff; }
+    .card-icon.amber { background: #fffbeb; }
+    .card-icon.green { background: #ecfdf5; }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .card-value.blue-text { color: #1e293b; }
+    .card-value.amber-text { color: #d97706; }
+    .card-value.green-text { color: #059669; }
+
+    .card-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* Mini order rows */
+    .order-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+    }
+
+    .order-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .order-number {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      font-family: 'Courier New', monospace;
+    }
+
+    .order-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .status-badge.production { background: #dbeafe; color: #1d4ed8; }
+    .status-badge.ready { background: #d1fae5; color: #047857; }
+    .status-badge.pending { background: #fef3c7; color: #b45309; }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 30%, #10b981 60%, #f59e0b 100%);
+    }
+
+    /* Decorative elements */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(59, 130, 246, 0.08);
+    }
+
+    .deco-1 {
+      width: 200px;
+      height: 200px;
+      top: -60px;
+      right: 120px;
+    }
+
+    .deco-2 {
+      width: 120px;
+      height: 120px;
+      bottom: 40px;
+      left: -30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+  <div class="grid-overlay"></div>
+  <div class="deco-circle deco-1"></div>
+  <div class="deco-circle deco-2"></div>
+
+  <div class="container">
+    <!-- Left Section -->
+    <div class="left">
+      <div class="logo-section">
+        <div class="logo-img">
+          <img src="/logo.png" alt="Logo">
+        </div>
+        <div>
+          <div class="company-name">CV. AKSARA INOVATIF</div>
+          <div class="company-sub">Konveksi & Custom Apparel</div>
+        </div>
+      </div>
+
+      <div class="tagline">
+        Sistem <span class="highlight">Manajemen</span><br>
+        Pesanan & Pembayaran
+      </div>
+
+      <p class="description">
+        Kelola pesanan konveksi, lacak status produksi, dan pantau pembayaran dalam satu dashboard terintegrasi.
+      </p>
+
+      <div class="badges">
+        <div class="badge blue">
+          <div class="badge-icon">📦</div>
+          Kelola Pesanan
+        </div>
+        <div class="badge green">
+          <div class="badge-icon">💰</div>
+          Tracking Bayar
+        </div>
+        <div class="badge amber">
+          <div class="badge-icon">🧾</div>
+          Cetak Kwitansi
+        </div>
+        <div class="badge slate">
+          <div class="badge-icon">📊</div>
+          Laporan
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Section: Mini Dashboard -->
+    <div class="right">
+      <!-- Summary Cards Row -->
+      <div style="display: flex; gap: 12px;">
+        <div class="mock-card" style="flex: 1;">
+          <div class="card-header">
+            <span class="card-label">Total Pesanan</span>
+            <div class="card-icon blue">📦</div>
+          </div>
+          <div class="card-value blue-text">147</div>
+          <div class="card-sub">Semua pesanan aktif</div>
+        </div>
+        <div class="mock-card" style="flex: 1;">
+          <div class="card-header">
+            <span class="card-label">Pemasukan</span>
+            <div class="card-icon green">💵</div>
+          </div>
+          <div class="card-value green-text">Rp 52jt</div>
+          <div class="card-sub">Bulan ini</div>
+        </div>
+      </div>
+
+      <!-- Order list mock -->
+      <div class="mock-card">
+        <div class="card-header">
+          <span class="card-label">Pesanan Terbaru</span>
+        </div>
+        <div class="order-rows">
+          <div class="order-row">
+            <div class="order-info">
+              <span class="order-number">ORD-0042</span>
+              <span class="order-name">Kaos Custom</span>
+            </div>
+            <span class="status-badge production">Produksi</span>
+          </div>
+          <div class="order-row">
+            <div class="order-info">
+              <span class="order-number">ORD-0041</span>
+              <span class="order-name">Jersey Tim</span>
+            </div>
+            <span class="status-badge ready">Siap</span>
+          </div>
+          <div class="order-row">
+            <div class="order-info">
+              <span class="order-number">ORD-0040</span>
+              <span class="order-name">Seragam Kerja</span>
+            </div>
+            <span class="status-badge pending">Pending</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</body>
+</html>
+
